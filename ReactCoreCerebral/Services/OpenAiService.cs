@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
+using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -17,7 +18,7 @@ namespace ReactCoreCerebral.Services
         {
             _httpClient = httpClient;
             _apiKey = configuration["OpenAI:ApiKey"]; // Ajoute ta clé dans appsettings.json ou secrets
-            _model = "gpt-4o-mini"; // ou "gpt-4o-mini"
+            _model = "gpt-6-luna";
         }
 
         public async Task<string> EnvoyerMessageAsync(string message)
@@ -27,28 +28,43 @@ namespace ReactCoreCerebral.Services
                 model = _model,
                 messages = new[]
                 {
-                new { role = "user", content = message }
-            },
-                max_tokens = 500
+                    new { role = "user", content = message }
+                },
+                max_completion_tokens = 500
             };
 
             var requestJson = JsonSerializer.Serialize(requestData);
-            var requestContent = new StringContent(requestJson, Encoding.UTF8, "application/json");
 
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
+            using var requestContent = new StringContent(
+                requestJson, Encoding.UTF8, "application/json");
 
-            var response = await _httpClient.PostAsync("https://api.openai.com/v1/chat/completions", requestContent);
-            response.EnsureSuccessStatusCode();
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                "https://api.openai.com/v1/chat/completions");
 
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", _apiKey);
+
+            request.Content = requestContent;
+
+            using var response = await _httpClient.SendAsync(request);
+
+            // Lire le contenu AVANT de vérifier le statut
             var responseString = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(responseString);
-            var content = doc.RootElement
-                             .GetProperty("choices")[0]
-                             .GetProperty("message")
-                             .GetProperty("content")
-                             .GetString();
 
-            return content;
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception(
+                    $"OpenAI : {(int)response.StatusCode} - {responseString}");
+            }
+
+            using var doc = JsonDocument.Parse(responseString);
+
+            return doc.RootElement
+                .GetProperty("choices")[0]
+                .GetProperty("message")
+                .GetProperty("content")
+                .GetString() ?? string.Empty;
         }
     }
 }

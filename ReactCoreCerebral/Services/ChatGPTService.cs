@@ -12,6 +12,7 @@ using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace ReactCoreCerebral.Services
 {
@@ -33,13 +34,14 @@ namespace ReactCoreCerebral.Services
 public async Task<string> ObtenirResultatGpt(string prenom, int scoreTotal, Dictionary<string, int> classements)
         {
       
-                var requeteGpt = PreparerRequeteGpt(classements);
+                var requeteGpt = PreparerRequeteGpt(classements, prenom);
                 var reponseGpt = await EnvoyerMessage(requeteGpt, prenom, scoreTotal);
                 return reponseGpt;
        
         }
-        private static string PreparerRequeteGpt(Dictionary<string, int> resultatCategorie)
+        private static string PreparerRequeteGpt(Dictionary<string, int> resultatCategorie, string prenom)
         {
+            prenom = Regex.Replace(prenom, @"@\d+", "");
             return $@"
 Voici les résultats d'un test cognitif standardisé.
 Les scores sont indexés sur une moyenne de 100 :
@@ -50,8 +52,8 @@ Les scores sont indexés sur une moyenne de 100 :
 Résultats :
 Mémoire : {resultatCategorie.GetValueOrDefault("m")}
 Calcul : {resultatCategorie.GetValueOrDefault("c")}
-Planification : {resultatCategorie.GetValueOrDefault("p")}
-Aptitude verbale : {resultatCategorie.GetValueOrDefault("l")}
+Logique : {resultatCategorie.GetValueOrDefault("p")}
+Vocabulaire : {resultatCategorie.GetValueOrDefault("l")}
 Concentration : {resultatCategorie.GetValueOrDefault("r")}
 Culture générale : {resultatCategorie.GetValueOrDefault("d")}
 
@@ -61,13 +63,15 @@ Consignes :
 3. Propose des domaines d'étude ou de formation pouvant correspondre au profil cognitif observé.
 
 Ton :
-- Neutre, factuel et professionnel
-- Aucun humour
-- Aucun langage affectif ou exagérément positif
+- Dynamique, accessible et stimulant.
+- Bienveillant sans flatterie excessive.
+- Direct, naturel et personnalisé.
+- Éviter les formulations scolaires, les généralités et les compliments artificiels.
+- Dresser un portrait intéressant et personnalisé du joueur
 - Analyse directe des forces et faiblesses
 
 Contraintes importantes :
-- Utilise le tutoiement
+- Utilise le tutoiement et le prénom {prenom} dans tes réponses
 - Réponds uniquement en HTML (sans <html>, <body> ni CSS)
 - Réponse STRICTEMENT limitée à 500 caractères maximum
 - Sois extrêmement concis

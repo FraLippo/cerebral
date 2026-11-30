@@ -135,7 +135,7 @@ namespace ReactCoreCerebral.Controllers
             }
             else
             {
-                return Ok("Le score total est inférieur à 3000, vous n'avez pas encore accès aux résultats personnalisés. Continuez à vous entraîner pour améliorer votre score !");
+                return Ok("Le score total est inférieur à 1500, vous n'avez pas encore accès aux résultats personnalisés. Continuez à vous entraîner pour améliorer votre score !");
 
             }
         }

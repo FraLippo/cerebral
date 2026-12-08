@@ -232,6 +232,13 @@ const listeJeuxCulture = [
 
 const listeJeuxPlanification = [
      {
+        nom: 'vitessemacon',
+        emoji: '🧱',
+        titre: 'Bouche-trou',
+        sousTitre: 'Pourras-tu colmater les trous ?',
+        description: "Tu dois combler les trous dans une grille grâce aux pièces du Tetris. Il suffit de les faire glisser pour les placer correctement dans la grille, on ne peut pas faire pivoter les élements. Chaque grille complétée vous rapporte 10 points, vous gagnez un bonus de 50 points si vous terminez toutes les grilles avant la fin du temps imparti."
+    },
+     {
         nom: 'vitessemastermind',
         emoji: '🟣',
         titre: 'Le mastermind',

@@ -106,18 +106,20 @@ function nomType(type) {
             return "Le compte est bon";
         case "vitesseculture":
             return "QCM culture générale";
-         case "vitessetetris":
+        case "vitessetetris":
             return "Tetris Musée";
-           case "vitessedessin":
+        case "vitessedessin":
             return "Lignes brisées";
-             case "vitesseintervalle":
+        case "vitesseintervalle":
             return "L'oreille absolue";
-             case "vitessebrique":
+        case "vitessebrique":
             return "Le mur de lettres";
-             case "vitessewisconsin":
+        case "vitessewisconsin":
             return "Le Wisconsin Test";
-                 case "vitessemastermind":
+        case "vitessemastermind":
             return "Mastermind";
+        case "vitessemacon":
+            return "Bouche-trou";
         default:
             return "";
     }
@@ -125,14 +127,14 @@ function nomType(type) {
 
 
 let tabJeu = ["vitesseaddition", "vitesseburger", "vitessecouleur", "vitessesolitaire", "vitesseordre", "vitesseintrus", "vitesserecensement"
-    , "vitessematch", "vitessecomplet", "vitessebonneteau", "vitessebinero", "vitessemah", "vitessemulti","vitessewisconsin",
-    "vitessecercle", "vitesselettres", "vitesseboogle", "vitessechasse", "vitessecoupe", "vitessemotus","vitessebrique",
-    "vitessechemin", "vitessetresor", "vitessetresse", "vitessetaquin", "vitessefusee", "vitessebataille",'vitessemastermind',
+    , "vitessematch", "vitessecomplet", "vitessebonneteau", "vitessebinero", "vitessemah", "vitessemulti", "vitessewisconsin",
+    "vitessecercle", "vitesselettres", "vitesseboogle", "vitessechasse", "vitessecoupe", "vitessemotus", "vitessebrique",
+    "vitessechemin", "vitessetresor", "vitessetresse", "vitessetaquin", "vitessefusee", "vitessebataille", 'vitessemastermind', 'vitessemacon',
     "vitesseoperation", "vitessecalcul", "vitessearithmetique", "vitessemonnaie", "vitessefraction", "vitessecompte",
-    "vitesseecrire", "vitessenotes", "vitessepanneauroutier", "vitesselangue", "vitesseculture","vitessetetris","vitesseintervalle",
+    "vitesseecrire", "vitessenotes", "vitessepanneauroutier", "vitesselangue", "vitesseculture", "vitessetetris", "vitesseintervalle",
     "vitessememoire", "vitesseforme", "vitessenombre", "vitessememory", "vitessepaire", "vitessealz", "vitesseloup", "vitessedessin"]
 
-let typeJeu = ['r','r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'l','l', 'l', 'l', 'l', 'l', 'l', 'p','p', 'p', 'p', 'p', 'p', 'p', 'c', 'c', 'c', 'c', 'c', 'c', 'd', 'd', 'd', 'd', 'd', 'd','d', 'm', 'm', 'm', 'm', 'm', 'm', 'm', 'm']
+let typeJeu = ['r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'l', 'l', 'l', 'l', 'l', 'l', 'l', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'c', 'c', 'c', 'c', 'c', 'c', 'd', 'd', 'd', 'd', 'd', 'd', 'd', 'm', 'm', 'm', 'm', 'm', 'm', 'm', 'm']
 
 let tabCategorie = ["test-memoire", "test-concentration", "test-calcul", "test-lettres", "test-culture", "test-planification"]
 let tabCategorie2 = ["mémoire", "concentration", "calcul", "vocabulaire", "culture", "logique"]
@@ -234,7 +236,7 @@ function obtenirInfoCategorie(categorie) {
 }
 
 function creerMsgResultat(pourcentage) {
- if (pourcentage == 0) return "Pas encore disponible.";
+    if (pourcentage == 0) return "Pas encore disponible.";
     if (pourcentage < 25) return 'À développer 🌱';
     else if (pourcentage < 50) return 'Satisfaisante 📈 ';
     else if (pourcentage < 75) return 'Bonne 🎯';

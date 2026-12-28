@@ -3,6 +3,7 @@ import { HTML5Backend } from 'react-dnd-html5-backend'
 import { TouchBackend } from 'react-dnd-touch-backend'
 import { Helmet } from 'react-helmet';
 import { DndProvider, TouchTransition, MouseTransition } from 'react-dnd-multi-backend'
+import { message } from 'antd';
 
 import { Game } from './Game.js';
 import '../../../style/vitesse.css';
@@ -12,16 +13,10 @@ import { Ingredients } from './Ingredients.jsx';
 import CompteRebours from '../commun/CompteRebours';
 import Resultat from '../commun/Resultat.jsx';
 
+export const NOMBRE_COMMANDES = 4;
+const BONUS_FIN_PARTIE = 50;
 
-const containerStyle = {
-    width: '360px',
-    height: '220px',
-    margin: '10px auto'
-    
-  }
-
- 
-  const HTML5toTouch = {
+const HTML5toTouch = {
     backends: [
       {
         id: 'html5',
@@ -38,17 +33,17 @@ const containerStyle = {
     ],
   }
 
-  
-  
 export default function JeuBurger() {
-    const game = useMemo(() => new Game(), [])
-    game.creerJeu();
-
-    let tabListe1 = game.preparerMsg();
-    const [tabListe, setTabListe] = useState(tabListe1); 
+    const game = useMemo(() => {
+        const nouvellePartie = new Game();
+        nouvellePartie.creerJeu();
+        return nouvellePartie;
+    }, []);
+    const [commande, setCommande] = useState(() => game.preparerCommande());
     const [finJeu, setFinJeu] = useState(false); 
     const [score, setScore] = useState(0); 
-    game.observeMsg(setTabListe);
+    const [commandesTerminees, setCommandesTerminees] = useState(0);
+    const [commandeEnCours, setCommandeEnCours] = useState(false);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -65,8 +60,44 @@ export default function JeuBurger() {
         setScore(game.score);
     }
 
-    
-  
+    function terminerCommande() {
+        if (commandeEnCours) {
+            return;
+        }
+
+        setCommandeEnCours(true);
+        const correcte = game.verifierResultat();
+        const afficherCommandeSuivante = () => {
+            const totalCommandesTerminees = commandesTerminees + 1;
+            setCommandesTerminees(totalCommandesTerminees);
+
+            if (totalCommandesTerminees === NOMBRE_COMMANDES) {
+                setScore(game.score + BONUS_FIN_PARTIE);
+                setFinJeu(true);
+                return;
+            }
+
+            setCommande(game.reset());
+            setCommandeEnCours(false);
+        };
+
+        if (correcte) {
+            message.success('Commande réussie ! Le client est ravi.', 1.5, afficherCommandeSuivante);
+        } else {
+            message.error(
+                'Le client est mécontent : le burger ne correspond pas à la recette.',
+                1.5,
+                afficherCommandeSuivante
+            );
+        }
+    }
+
+    const nombreRangees = game.elementPositions.length / 3;
+    const containerStyle = {
+        width: 'min(360px, 100%)',
+        height: `${nombreRangees * 46}px`,
+        margin: '10px auto'
+    };
   
     return (
         <React.Fragment> 
@@ -76,22 +107,30 @@ export default function JeuBurger() {
             </Helmet>
         {finJeu ? <Resultat score={score} typeExo='vitesseburger'></Resultat> :
          <React.Fragment>
-           <div className="titreJeu">Préparer des burgers</div>
         <div className="jeuBurger">
-        
-           
             <div className="plateauBurger">
             <DndProvider options={HTML5toTouch}>
             <div style={containerStyle}>
-      <Board game={game} />
-    </div>
+                <Board key={commande.id} game={game} />
+            </div>
             </DndProvider>
-         </div>  
-        
+            </div>
+
           <div className="msgBurger">
-            <p>Prépare le burger ci-dessous en glissant les ingrédients dans la colonne du centre. L'ordre doit être respecté.</p>
-            <Ingredients tabListe={tabListe}></Ingredients>
-            <div className="centre marge10"><CompteRebours temps={40} finTimer={finTimer}></CompteRebours></div>
+            <p className="consigneBurger">Glisse les ingrédients dans la colonne centrale, du pain bas vers le pain haut, puis termine la commande.</p>
+            <p className="compteurCommandes" aria-live="polite">
+                Commandes terminées : {commandesTerminees} / {NOMBRE_COMMANDES}
+            </p>
+            <Ingredients commande={commande} />
+            <button
+                type="button"
+                className="boutonCommande"
+                onClick={terminerCommande}
+                disabled={commandeEnCours}
+            >
+                Commande terminée
+            </button>
+            <div className="centre marge10"><CompteRebours temps={80} finTimer={finTimer}></CompteRebours></div>
             </div>
         </div> </React.Fragment>}</React.Fragment>
     )

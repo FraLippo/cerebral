@@ -1,6 +1,6 @@
 
 import React, { Component } from 'react';
-
+import couleursTresse from './couleurs';
 
 export default class Grille extends Component
 {
@@ -10,33 +10,17 @@ export default class Grille extends Component
    
   
         return {
-            gridColumn: ((index % 3) * 2) +2 + ' / span 2',
+            gridColumn: ((index % 4) * 2) + 2 + ' / span 2',
          
-            gridRow: ((Math.floor(index / 3)) * 2) +2 + ' / span 2',
+            gridRow: ((Math.floor(index / 4)) * 2) + 2 + ' / span 2',
  
         }
     }
 
     construireClasse(no)
     {
-        let couleur = '';
-        if (no ===1)
-        {
-            couleur = 'vertTresse';
-        }
-        if (no===2)
-        {
-            couleur = 'bleuTresse';
-        }
-        if (no===3)
-        {
-            couleur = 'orangeTresse';
-        }
-        if (no===4)
-        {
-            couleur = 'roseTresse';
-        }
-        return couleur;
+        const couleur = couleursTresse[no - 1];
+        return couleur ? `${couleur.nom}Tresse` : '';
     }
 
     render()

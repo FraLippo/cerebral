@@ -3,21 +3,17 @@ import { ImageBurger } from './ImageBurger';
 import '../../../style/vitesse.css';
 import { useDrop } from 'react-dnd'
 import { ItemTypes } from './ItemType';
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
-export const BoardSquare = ({ x, y, game,i, finJeu}) => {
+export const BoardSquare = ({ x, y, game, i }) => {
     const [[elementX, elementY, type], setElementPos] = useState(game.elementPositions[i]);
-    game.observe(setElementPos);
+    useEffect(() => game.observe(setElementPos, i), [game, i]);
 
-    const [{ isOver, canDrop }, drop] = useDrop(
+    const [, drop] = useDrop(
         () => ({
           accept: ItemTypes.BOX,
-          canDrop: () => game.canMoveElement(x, y),
-          drop: (item, monitor) => {game.moveElement(x, y, parseInt(monitor.getItem().type), finJeu); },
-          collect: (monitor) => ({
-            isOver: !!monitor.isOver(),
-            canDrop: !!monitor.canDrop(),
-          }),
+          canDrop: (item) => game.canMoveElement(x, y, Number(item.type), item.fromIndex),
+          drop: (item) => game.moveElement(x, y, Number(item.type), item.fromIndex),
         }),
         [game],
       )
@@ -26,9 +22,9 @@ export const BoardSquare = ({ x, y, game,i, finJeu}) => {
     ref={drop}
       role="Space"
       data-testid={`(${x},${y})) `}
-     className={(i-1) % 3 === 0 ? 'caseVideBurger caseBordureBurger' :'caseVideBurger'  }
+     className={x === 1 ? 'caseVideBurger caseBordureBurger' : 'caseVideBurger'}
     >
-    { elementX === x && elementY === y && <ImageBurger type={type}></ImageBurger>}
+    { elementX === x && elementY === y && <ImageBurger type={type} fromIndex={i}></ImageBurger>}
     </div>
   )
 }

@@ -935,6 +935,106 @@ a:has(.jeu-emoji) {
     width: 30%;
 }
 
+.consigneBurger {
+    max-width: 360px;
+    margin: 0 auto 14px;
+    text-align: center;
+}
+
+.compteurCommandes {
+    margin: 0 auto 10px;
+    color: #8c4029;
+    font-weight: 700;
+    text-align: center;
+}
+
+.ticketCommande {
+    max-width: 340px;
+    margin: 0 auto 14px;
+    padding: 18px 22px;
+    color: #38291f;
+    background: #fffaf0;
+    border: 1px solid #e8d8ba;
+    border-top: 5px solid #b94d2b;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px #38291f1a;
+}
+
+.ticketEntete {
+    padding-bottom: 12px;
+    text-align: center;
+    border-bottom: 1px dashed #cbb99c;
+}
+
+.ticketEntete span {
+    color: #966e4e;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.ticketEntete h2 {
+    margin: 5px 0 0;
+    color: #38291f;
+    font-size: 1.3rem;
+}
+
+.ticketMessageSpecial {
+    margin: 12px 0 0;
+    padding: 9px 11px;
+    color: #713e18;
+    background: #fff0cf;
+    border-left: 4px solid #e6a14a;
+    font-weight: 700;
+}
+
+.ticketRecette h3 {
+    margin: 12px 0 6px;
+    color: #8c4029;
+    font-size: 1rem;
+}
+
+.ticketRecette ol {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.ticketRecette li {
+    padding: 2px 0;
+}
+
+.boutonCommande {
+    display: block;
+    margin: 0 auto;
+    padding: 11px 20px;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    background: #b94d2b;
+    border: 0;
+    border-radius: 6px;
+    box-shadow: 0 3px 0 #87381f;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.boutonCommande:hover {
+    background: #963d23;
+    transform: translateY(-1px);
+}
+
+.boutonCommande:focus-visible {
+    outline: 3px solid #e6a14a;
+    outline-offset: 3px;
+}
+
+.boutonCommande:disabled {
+    background: #9c806e;
+    box-shadow: none;
+    cursor: wait;
+    transform: none;
+}
+
 .jeuBurger {
     display: flex;
     flex-direction: row;
@@ -1984,8 +2084,8 @@ path {
     user-select: none;
 
     display: grid;
-    grid-template-columns: repeat(8, 50px);
-    grid-template-rows: repeat(8, 50px)
+    grid-template-columns: repeat(9, 50px);
+    grid-template-rows: repeat(9, 50px)
 }
 
 .bordureTresse {
@@ -2008,6 +2108,10 @@ path {
 
 .roseTresse {
     background-color: #FF7FB6
+}
+
+.violetTresse {
+    background-color: #A66CFF
 }
 
 .jeuTresse {
@@ -2033,8 +2137,8 @@ path {
         user-select: none;
 
         display: grid;
-        grid-template-columns: repeat(8, 40px);
-        grid-template-rows: repeat(8, 40px)
+        grid-template-columns: repeat(9, 40px);
+        grid-template-rows: repeat(9, 40px)
     }
 }
 

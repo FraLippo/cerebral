@@ -15,16 +15,16 @@ const images = {
     10: 'oignon.jpg'
 };
 
-export const ImageBurger = ({ type }) => {
+export const ImageBurger = ({ type, fromIndex }) => {
     const [{ isDragging }, drag] = useDrag(
         () => ({
             type: ItemTypes.BOX,
-            item: { type },
+            item: { type, fromIndex },
             collect: (monitor) => ({
                 isDragging: !!monitor.isDragging()
             })
         }),
-        [type]
+        [type, fromIndex]
     );
 
     const image = `${import.meta.env.BASE_URL}burger/${images[type]}`;

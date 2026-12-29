@@ -928,16 +928,16 @@ a:has(.jeu-emoji) {
 }
 
 .plateauBurger {
-    width: 70%
+    /* width: 70% */
 }
 
 .msgBurger {
-    width: 30%;
+    /* width: 30%; */
 }
 
 .consigneBurger {
-    max-width: 360px;
-    margin: 0 auto 14px;
+    /* max-width: 360px; */
+     /* margin: 0 auto 14px; */ 
     text-align: center;
 }
 

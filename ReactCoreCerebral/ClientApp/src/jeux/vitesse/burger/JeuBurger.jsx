@@ -87,16 +87,19 @@ export default function JeuBurger() {
             message.error(
                 'Le client est mécontent : le burger ne correspond pas à la recette.',
                 1.5,
-                afficherCommandeSuivante
+                () => {
+                    setCommande(game.nouvelEssai());
+                    setCommandeEnCours(false);
+                }
             );
         }
     }
 
     const nombreRangees = game.elementPositions.length / 3;
     const containerStyle = {
-        width: 'min(360px, 100%)',
+        width: 'min(360px, 600px)',
         height: `${nombreRangees * 46}px`,
-        margin: '10px auto'
+        margin: '10px 0px'
     };
   
     return (
@@ -130,7 +133,7 @@ export default function JeuBurger() {
             >
                 Commande terminée
             </button>
-            <div className="centre marge10"><CompteRebours temps={80} finTimer={finTimer}></CompteRebours></div>
+            <div className="centre marge10"><CompteRebours temps={60} finTimer={finTimer}></CompteRebours></div>
             </div>
         </div> </React.Fragment>}</React.Fragment>
     )

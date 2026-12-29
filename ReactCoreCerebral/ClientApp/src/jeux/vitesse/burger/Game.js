@@ -2,10 +2,12 @@ const burgers = [
     { nom: 'Cheeseburger', ingredients: [7, 1, 3, 2, 6] },
     { nom: 'Hamburger', ingredients: [7, 1, 2, 9, 10, 6] },
     { nom: 'Double Cheese', ingredients: [7, 1, 3, 1, 3, 2, 6] },
-    { nom: 'Bacon Burger', ingredients: [7, 1, 5, 3, 2, 6] },
+    { nom: 'Bacon Burger', ingredients: [7, 1, 5, 3, 2, 5, 6] },
     { nom: 'Classic Burger', ingredients: [7, 1, 4, 8, 10, 2, 6] },
-    { nom: 'Veggie Burger', ingredients: [7, 4, 8, 3, 10, 6] },
-    { nom: 'Royal Burger', ingredients: [7, 1, 3, 5, 4, 8, 6] }
+    { nom: 'Veggie Burger', ingredients: [7, 4, 8, 3, 10, 4,6] },
+    { nom: 'Royal Burger', ingredients: [7, 1, 3, 5, 4, 8, 6] },
+    { nom: 'Evalquiz Burger', ingredients: [7, 2, 10, 1, 8, 3, 6] },
+    { nom: 'Montagnard Burger', ingredients: [7, 3, 10, 1, 5, 3, 6] }
 ];
 
 const ingredientNames = {
@@ -33,16 +35,37 @@ export class Game {
     observers = [];
     score = 0;
     numeroCommande = 0;
+    groupeBurgers = null;
+    burgersUtilises = new Set();
 
     creerJeu() {
         this.construireBurger();
         this.construireGrille();
     }
 
-    construireBurger() {
-        this.numeroCommande += 1;
-        const commandesPossibles = burgers.filter(({ nom }) => nom !== this.nomBurger);
-        const burger = commandesPossibles[Math.floor(Math.random() * commandesPossibles.length)];
+    construireBurger(nouvelleCommande = true) {
+        if (nouvelleCommande) {
+            this.numeroCommande += 1;
+        }
+
+        const nouveauGroupe = this.numeroCommande <= 2 ? 'courts' : 'longs';
+        if (this.groupeBurgers !== nouveauGroupe) {
+            this.groupeBurgers = nouveauGroupe;
+            this.burgersUtilises = new Set();
+        }
+
+        const burgersDuGroupe = nouveauGroupe === 'courts' ? burgers.slice(0, 4) : burgers.slice(4);
+        const commandesPossibles = burgersDuGroupe.filter(({ nom }) => nom !== this.nomBurger);
+        let commandesInedites = commandesPossibles.filter(
+            ({ nom }) => !this.burgersUtilises.has(nom)
+        );
+        if (commandesInedites.length === 0) {
+            this.burgersUtilises = new Set(this.nomBurger ? [this.nomBurger] : []);
+            commandesInedites = commandesPossibles;
+        }
+
+        const burger = commandesInedites[Math.floor(Math.random() * commandesInedites.length)];
+        this.burgersUtilises.add(burger.nom);
         this.nomBurger = burger.nom;
         this.ordreBurger = [...burger.ingredients];
         this.ingredientRetire = null;
@@ -73,8 +96,9 @@ export class Game {
                 .filter((ingredient) => ingredient !== this.ingredientRemplaceDe);
             this.ingredientRemplacePar =
                 ingredientsDeRemplacement[Math.floor(Math.random() * ingredientsDeRemplacement.length)];
-            this.ordreCommande = [...this.ordreBurger];
-            this.ordreCommande[this.indexIngredientRemplace] = this.ingredientRemplacePar;
+            this.ordreCommande = this.ordreBurger.map((ingredient) =>
+                ingredient === this.ingredientRemplaceDe ? this.ingredientRemplacePar : ingredient
+            );
         }
     }
 
@@ -83,7 +107,7 @@ export class Game {
         if (this.ingredientRetire !== null) {
             messageSpecial = `Le client ne veut pas de ${ingredientNames[this.ingredientRetire].toLowerCase()}.`;
         } else if (this.ingredientRemplaceDe !== null) {
-            messageSpecial = `Le client demande de remplacer « ${ingredientNames[this.ingredientRemplaceDe].toLowerCase()} » par « ${ingredientNames[this.ingredientRemplacePar].toLowerCase()} ».`;
+            messageSpecial = `Le client demande de remplacer ${ingredientNames[this.ingredientRemplaceDe].toLowerCase()} par ${ingredientNames[this.ingredientRemplacePar].toLowerCase()}.`;
         }
 
         return {
@@ -163,17 +187,21 @@ export class Game {
             .map((_, index) => this.elementPositions[index * 3 + 1][2])
             .reverse();
 
-        let recetteAdaptee = this.ingredientRetire === null
-            ? this.ordreBurger
-            : this.ordreBurger.filter((ingredient) => ingredient !== this.ingredientRetire);
+        let recettesAdaptees = [this.ingredientRetire === null
+            ? [...this.ordreBurger]
+            : this.ordreBurger.filter((ingredient) => ingredient !== this.ingredientRetire)];
         if (this.ingredientRemplaceDe !== null) {
-            recetteAdaptee = [...recetteAdaptee];
-            recetteAdaptee[this.indexIngredientRemplace] = this.ingredientRemplacePar;
+            recettesAdaptees = [this.ordreBurger.map((ingredient) =>
+                ingredient === this.ingredientRemplaceDe ? this.ingredientRemplacePar : ingredient
+            )];
         }
-        const compositionAttendue = recetteAdaptee.length === this.ordreCommande.length &&
-            recetteAdaptee.every((ingredient, index) => ingredient === this.ordreCommande[index]);
-        const compositionCorrespond = compositionSurPlateau.every(
-            (ingredient, index) => ingredient === this.ordreCommande[index]
+        const compositionAttendue = recettesAdaptees.some(
+            (recette) => recette.length === this.ordreCommande.length &&
+                recette.every((ingredient, index) => ingredient === this.ordreCommande[index])
+        );
+        const compositionCorrespond = recettesAdaptees.some(
+            (recette) => recette.length === compositionSurPlateau.length &&
+                recette.every((ingredient, index) => ingredient === compositionSurPlateau[index])
         );
         const rangeesRestantesVides = this.elementPositions
             .filter((_, index) => index % 3 === 1)
@@ -182,7 +210,7 @@ export class Game {
         const commandeCorrecte = compositionAttendue && compositionCorrespond && rangeesRestantesVides;
 
         if (commandeCorrecte) {
-            this.score += 25;
+            this.score += 20;
         }
 
         return commandeCorrecte;
@@ -199,6 +227,15 @@ export class Game {
 
     reset() {
         this.construireBurger();
+        return this.reconstruirePlateau();
+    }
+
+    nouvelEssai() {
+        this.construireBurger(false);
+        return this.reconstruirePlateau();
+    }
+
+    reconstruirePlateau() {
         this.construireGrille();
 
         this.elementPositions.forEach((position, index) => {

@@ -431,6 +431,19 @@ body{
      font-weight: 600;
  }
 
+.compteurJeuOrdre {
+     display: flex;
+     justify-content: center;
+     gap: 16px;
+     margin: 8px 0;
+     padding: 8px 14px;
+     border-radius: 999px;
+     background: #edf1ff;
+     color: #243b8a;
+     font-weight: 700;
+     font-variant-numeric: tabular-nums;
+ }
+
 body {
      touch-action: manipulation;
      /* user-select: none;  */

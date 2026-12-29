@@ -105,7 +105,7 @@ const listeJeuxConcentration = [
         emoji: '🧩',
         titre: 'Pièce du puzzle',
         sousTitre: 'Es-tu doué pour les puzzles ?',
-        description: "Retrouve la bonne pièce du puzzle, celle qui s'encastre parfaitement dans l'emplacement proposé. Un bonus peut t'être accordé si tu réussis à trouver 10 pièces."
+        description: "Retrouve la bonne pièce du puzzle, celle qui s'encastre parfaitement dans l'emplacement proposé. Tu gagnes un bonus si tu arrives à placer correctement les 8 pièces."
     },
     {
         nom: 'vitesserecensement',

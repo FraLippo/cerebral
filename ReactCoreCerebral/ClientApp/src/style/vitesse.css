@@ -924,16 +924,16 @@ a:has(.jeu-emoji) {
 }
 
 .caseBordureBurger {
-    background-color: #094fe617;
+    background-color:#094fe630;
 }
-
+/* 
 .plateauBurger {
-    /* width: 70% */
+    width: 70%
 }
 
 .msgBurger {
-    /* width: 30%; */
-}
+    width: 30%;
+} */
 
 .consigneBurger {
     /* max-width: 360px; */
@@ -1571,6 +1571,10 @@ a:has(.jeu-emoji) {
     border: 2px solid brown;
 }
 
+.caseAdditionJoueur.caseAdditionErreur {
+    background-color: #e53935;
+}
+
 .jeuAddition {
     display: flex;
     user-select: none;
@@ -2144,56 +2148,325 @@ path {
 
 /* Boogle */
 
-
 .plateauBoo {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-content: center;
+    box-sizing: border-box;
+    width: min(100% - 24px, 920px);
+    margin: 24px auto;
+    padding: clamp(18px, 4vw, 36px);
+    border: 1px solid #dce5d7;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #f7f8ef, #eaf0e3);
+    box-shadow: 0 18px 45px rgba(27, 48, 35, 0.15);
 }
 
+.boogleEntete {
+    margin-bottom: 24px;
+    text-align: center;
+}
 
+.boogleSurTitre {
+    color: #bd6d2f;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+
+.boogleTitre {
+    margin: 4px 0;
+    color: #203b2c;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    font-weight: 800;
+}
+
+.boogleEntete p {
+    margin: 0;
+    color: #657365;
+}
+
+.boogleZoneJeu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 15px;
+}
+
+.boogleCartePlateau {
+    box-sizing: border-box;
+    flex: 1 1 370px;
+    max-width: 430px;
+    min-width: min(100%, 345px);
+    padding: 18px 12px 14px;
+    border: 8px solid #9a623c;
+    border-radius: 24px;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgba(92, 137, 94, 0.55), transparent 70%),
+        linear-gradient(145deg, #2e6347, #19402e);
+    box-shadow: inset 0 0 0 2px rgba(255, 230, 179, 0.32), 0 12px 22px rgba(37, 61, 42, 0.22);
+}
+
+.boogleEntetePlateau {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 315px;
+    margin: 0 auto 4px;
+    color: #eff7e9;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.boogleBadge {
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    letter-spacing: normal;
+}
 
 .casesBoo {
-    width: 315px;
-    height: 350px;
+    width: min(315px, 100%);
+    aspect-ratio: 315 / 350;
     margin: auto;
     position: relative;
 }
 
+.caseLettreBoo {
+    overflow: visible;
+    cursor: pointer;
+    transform-origin: center;
+    transition: transform 150ms ease, filter 150ms ease;
+}
 
+.caseLettreBoo:hover {
+    z-index: 2;
+    transform: scale(1.07);
+    filter: brightness(1.05) drop-shadow(0 7px 4px rgba(0, 0, 0, 0.3));
+}
+
+.caseLettreBoo:active {
+   
+    transform: translateY(-2px);
+  
+}
+.faceLettreBoo {
+    fill: #fff1cf;
+    stroke: #a9672f;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 5px 2px rgba(10, 25, 16, 0.42));
+}
+
+.lettreCentraleBoo .faceLettreBoo {
+    fill: #f6c85f;
+    stroke: #ffe4a0;
+    stroke-width: 5px;
+}
 
 .celluleLettreBoo {
-    font-size: 1.2em;
+    fill: #3d2b1c;
+    font-size: 44px;
+    font-weight: 900;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
 }
 
-@media screen and (max-width: 600px) {
-
-
-    .celluleLettreBoo {
-        font-size: 1em;
-    }
+.lettreCentraleBoo .celluleLettreBoo {
+    fill: #653c16;
 }
 
-svg:hover {
-    cursor: pointer;
-}
-
-.lettresBoo {
-    height: 30px;
-    color: purple;
-    font-size: 1.2em;
+.boogleAidePlateau {
+    margin: 0 auto;
+    color: #e4eddf;
+    font-size: 0.82rem;
     text-align: center;
 }
 
+.boogleCarteJeu {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 300px;
+    flex-direction: column;
+    min-width: min(100%, 280px);
+    max-width: 370px;
+    padding: 22px;
+    border: 1px solid #e2e8dd;
+    border-radius: 22px;
+    background: #fffefa;
+    box-shadow: 0 8px 22px rgba(35, 58, 39, 0.1);
+}
+
+.boogleMotTitre {
+    color: #526653;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.boogleMot {
+    display: flex;
+    min-height: 62px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin: 10px 0;
+    padding: 8px;
+    border: 1px dashed #b8c5b2;
+    border-radius: 14px;
+    background: #f4f7f0;
+}
+
+.boogleJeton {
+    display: inline-flex;
+    width: 34px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #b87538;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #fff1d0, #f4d9a3);
+    box-shadow: 0 2px 3px rgba(69, 49, 25, 0.16);
+    color: #3d2b1c;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.boogleMotVide {
+    color: #93a08f;
+    font-size: 0.86rem;
+}
 
 .msgInfoBoo {
-    height: 25px;
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    color: #687568;
+    font-size: 0.86rem;
+}
+
+.boogleActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0 18px;
+}
+
+.boogleActions .ant-btn-primary {
+    border-color: #287249;
+    background: #287249;
+    font-weight: 700;
+}
+
+.boogleActions .ant-btn-primary:hover {
+    border-color: #1d5838;
+    background: #1d5838;
+}
+
+.boogleStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: auto;
+}
+
+.boogleStat {
+    display: flex;
+    min-height: 76px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #f1f5ed;
+    color: #697768;
+    font-size: 0.78rem;
+}
+
+.boogleStat strong {
+    color: #274b35;
+    font-size: 1.45rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.boogleStat strong small {
+    color: #7a8878;
+    font-size: 0.85rem;
+}
+
+.boogleStatTemps {
+    grid-column: 1 / -1;
+    min-height: 90px;
+    flex-direction: row;
+    gap: 14px;
+    font-weight: 700;
+}
+
+.boogleRegles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 20px;
+    padding: 14px 18px;
+    border: 1px solid #e0e7dc;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.65);
+    color: #657365;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.boogleRegles strong {
+    color: #355b3c;
+}
+
+@media screen and (max-width: 600px) {
+    .plateauBoo {
+        width: calc(100% - 16px);
+        margin: 10px auto;
+        padding: 16px 10px;
+        border-radius: 20px;
+    }
+
+    .boogleCartePlateau {
+        flex-basis: 100%;
+        min-width: 0;
+        padding: 14px 6px 12px;
+        border-width: 6px;
+    }
+
+    .boogleCarteJeu {
+        flex-basis: 100%;
+        min-width: 0;
+        padding: 16px;
+    }
+
+    .boogleActions .ant-btn {
+        flex: 1;
+    }
+
+    .casesBoo {
+        width: min(280px, 90%);
+    }
+
+    .caseLettreBoo {
+        transform: scale(0.9);
+    }
+
+    .caseLettreBoo:hover {
+        transform: scale(0.94);
+    }
 }
 
 .animationLettreBoo {
     animation: fadeInFromNone2 .5s linear forwards;
 
+}
+
+svg:hover {
+    cursor: pointer;
 }
 
 /* arithmetique */
@@ -2240,12 +2513,25 @@ svg:hover {
 
 /* complet */
 .plateauComplet {
+    user-select: none;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-content: center;
     flex-wrap: wrap;
 
+}
+
+.compteurJeuComplet {
+    align-self: center;
+    margin: 8px 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #edf1ff;
+    color: #243b8a;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .grillesReponseComplet {
@@ -2258,27 +2544,108 @@ svg:hover {
 
 .grilleComplet {
     border: black dotted 1px;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(8, 15px);
+    grid-template-rows: repeat(8, 15px);
     width: 120px;
     margin: 10px;
 
 }
 
-.rotationComplet {
-
-    animation: rotate 1s linear forwards;
+.plateauComplet > .grilleCadreComplet.centreComplet {
+    width: 120px;
+    padding: 8px;
+    border: 2px solid #4b5fc7;
+    border-radius: 16px;
+    background: #1c47f4;
+    box-shadow: 0 0 0 5px rgba(75, 95, 199, 0.12), 0 8px 20px rgba(25, 35, 80, 0.16);
 }
 
-@keyframes rotate {
+.grilleQuestionComplet {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(8, 15px);
+    grid-template-rows: repeat(8, 15px);
+    width: 120px;
+    height: 120px;
+}
+
+.grillesReponseComplet .grilleComplet {
+    padding: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(31, 41, 55, 0.12);
+    cursor: pointer;
+    transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.grillesReponseComplet .grilleComplet:hover {
+    border-color: #6574d6;
+    box-shadow: 0 7px 16px rgba(31, 41, 55, 0.18);
+}
+
+.grillesReponseComplet .grilleComplet:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 3px rgba(31, 41, 55, 0.16);
+}
+
+.grillesReponseComplet .grilleComplet.pieceChoisie {
+    cursor: default;
+    transform: none;
+}
+
+.pieceEncastreeComplet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(8, 15px);
+    grid-template-rows: repeat(8, 15px);
+    width: 120px;
+    height: 120px;
+    z-index: 2;
+    pointer-events: none;
+    animation: apparitionPieceComplet 250ms ease-out both;
+}
+
+@keyframes apparitionPieceComplet {
+    from {
+        opacity: 0;
+        transform: scale(0.86);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.rotation90 {
+
+    animation: rotate90 1s linear forwards;
+}
+.rotation180 {
+
+    animation: rotate180 1s linear forwards;
+}
+
+@keyframes rotate90 {
     from {
         -webkit-transform: rotate(0deg)
     }
 
     to {
         -webkit-transform: rotate(90deg)
+    }
+}
+@keyframes rotate180 {
+    from {
+        -webkit-transform: rotate(0deg)
+    }
+
+    to {
+        -webkit-transform: rotate(180deg)
     }
 }
 
@@ -2289,24 +2656,76 @@ svg:hover {
 .caseCompletBleu {
     width: 15px;
     height: 15px;
+    box-sizing: border-box;
     background-color: #1c47f4;
 }
 
 .caseVideComplet2 {
     width: 15px;
     height: 15px;
+    box-sizing: border-box;
     background-color: #fbea7e;
 }
 
 .caseVideComplet {
     width: 15px;
     height: 15px;
+    box-sizing: border-box;
     background-color: #feffe4;
 }
 
 .caseBlancheComplet {
     width: 15px;
     height: 15px;
+    box-sizing: border-box;
+    background-color: white;
+}
+
+.grillesReponseComplet .caseCompletBleu,
+.grillesReponseComplet .caseVideComplet2,
+.grillesReponseComplet .caseBlancheComplet {
+    border-radius: 4px;
+    box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(15, 23, 42, 0.2);
+}
+
+.casePieceVide {
+    visibility: hidden;
+}
+
+.casePieceComplet {
+    width: 15px;
+    height: 15px;
+    box-sizing: border-box;
+    background-color: #315bd5;
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.pieceEncastreeComplet .casePieceComplet {
+    background-color: #f28c28;
+}
+
+.coinPieceHautGauche {
+    border-top-left-radius: 7px;
+}
+
+.coinPieceHautDroit {
+    border-top-right-radius: 7px;
+}
+
+.coinPieceBasGauche {
+    border-bottom-left-radius: 7px;
+}
+
+.coinPieceBasDroit {
+    border-bottom-right-radius: 7px;
+}
+
+.pieceChoisie .casePieceComplet {
+    opacity: 0;
+    transform: scale(0.65);
+}
+
+.caseManquante {
     background-color: white;
 }
 
@@ -3942,6 +4361,11 @@ svg:hover {
   grid-gap: 5px;
 }
 
+.containerOr.pionsEnMouvement {
+  position: relative;
+  overflow: hidden;
+}
+
 .pionOr {
   height: 50px;
   width: 50px;
@@ -3950,6 +4374,14 @@ svg:hover {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.pionOr.pionMouvementOr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate3d(var(--pion-x, 0px), var(--pion-y, 0px), 0);
+  will-change: transform;
 }
 
 

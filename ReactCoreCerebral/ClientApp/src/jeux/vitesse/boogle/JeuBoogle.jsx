@@ -1,8 +1,7 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 import DonneeMots from './data';
 import Cases from './Cases';
 import { Button, message } from 'antd';
-import Info from './Info';
 import CreerLettres from './Logique';
 import CompteRebours from '../commun/CompteRebours';
 import { Helmet } from 'react-helmet';
@@ -13,7 +12,7 @@ const NOTIRAGEMAX = 9;
 
 export default class JeuBoogle extends Component {
 
-    constructor(props) {
+    constructor() {
         super();
         let tabLettres = CreerLettres();
 
@@ -149,25 +148,46 @@ export default class JeuBoogle extends Component {
             {this.state.finJeu ?
                 <Resultat score={this.state.score} typeExo='vitesseboogle'></Resultat> :
                 <div className="plateauBoo">
-                    <div className="jeuBoo">
-
-                        <Cases contenu={this.state.tabLettres} animation={this.state.animation} clic={this.clic}></Cases>
-                        <div className='lettresBoo'>{this.state.lettresEnCours}</div>
-                        <div className='centre msgInfoBoo'>{this.state.msgInfo}</div>
-                        <div className='marge10 centre'>
-                            <Button type="primary" onClick={this.envoyerMessage}>Valider mot</Button>
-                            <Button className="margeGauche10" onClick={this.reset}>Reset</Button></div>
-
-
+                    <header className="boogleEntete">
+                        <p>Compose des mots à partir des lettres du plateau.</p>
+                    </header>
+                    <div className="boogleZoneJeu">
+                        <section className="boogleCartePlateau" aria-label="Plateau de lettres">
+                    
+                            <Cases contenu={this.state.tabLettres} animation={this.state.animation} clic={this.clic}></Cases>
+                            <div className="boogleAidePlateau">La lettre dorée doit apparaître dans chaque mot.</div>
+                        </section>
+                        <section className="boogleCarteJeu" aria-label="Saisie et score">
+                            <div className="boogleMot" aria-live="polite">
+                                {this.state.lettresEnCours.length > 0
+                                    ? this.state.lettresEnCours.map((lettre, index) => <span className="boogleJeton" key={index}>{lettre}</span>)
+                                    : <span className="boogleMotVide">Choisis les lettres sur le plateau</span>}
+                            </div>
+                            <div className="msgInfoBoo" role="status">{this.state.msgInfo || 'Les mots doivent contenir au moins 4 lettres.'}</div>
+                            <div className="boogleActions">
+                                <Button type="primary" onClick={this.envoyerMessage}>Valider le mot</Button>
+                                <Button onClick={this.reset}>Effacer</Button>
+                            </div>
+                            <div className="boogleStats">
+                                <div className="boogleStat">
+                                    <span>Score</span>
+                                    <strong>{this.state.score}</strong>
+                                </div>
+                                <div className="boogleStat">
+                                    <span>Mots trouvés</span>
+                                    <strong>{this.state.noTirage}<small> / {NOTIRAGEMAX}</small></strong>
+                                </div>
+                                <div className="boogleStat boogleStatTemps">
+                                    <span>Temps</span>
+                                    <CompteRebours temps={90} finTimer={this.finTimer}></CompteRebours>
+                                </div>
+                            </div>
+                        </section>
                     </div>
-                    <div className="resultatBoo centre">
-                        <p><span>Score : {this.state.score}</span><span className='margeGauche10'>Nombre de mots : {this.state.noTirage} / {NOTIRAGEMAX}</span> </p>
-
-
+                    <div className="boogleRegles">
+                        <strong>Comment jouer ?</strong>
+                        <span>Trouve 9 mots de plus de 3 lettres. La lettre dorée est obligatoire, tu peux réutiliser les lettres et les mots longs rapportent plus de points.</span>
                     </div>
-                    <div className='centre'><CompteRebours temps={90} finTimer={this.finTimer}></CompteRebours></div>
-                    <div className="centre titreJeu">Le jeu du Boogle</div>
-                    <p>Trouve un mot de plus de 3 lettres avec les lettres présentes sur le plateau de jeu. La lettre au centre doit obligatoirement être présente dans le mot. On peut réutiliser la même lettre plusieurs fois. Plus le mot est long, plus tu marques des points.</p>
                 </div>
             }
 

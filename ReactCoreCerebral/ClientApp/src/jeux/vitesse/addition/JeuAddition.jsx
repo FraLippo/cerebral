@@ -17,6 +17,7 @@ export default class JeuAddition extends Component {
             tab1: this.construireTableau(tab1),
             tab2: this.construireTableau(tab2),
             tabJoueur,
+            tabErreurs: new Array(16).fill(false),
             score: 0,
             finJeu: false
         }
@@ -67,7 +68,8 @@ export default class JeuAddition extends Component {
         let tabJoueur = new Array(16).fill(0);
         this.setState({tab1: this.construireTableau(tab1),
             tab2: this.construireTableau(tab2),
-            tabJoueur,});
+            tabJoueur,
+            tabErreurs: new Array(16).fill(false)});
             this.fin = false;
 
 
@@ -93,7 +95,9 @@ export default class JeuAddition extends Component {
             this.setState({score : this.state.score + (this.nbCases*2)})
         }
         else {
-            message.error('Pas la bonne solution',.8, this.jeuSuivant);
+            const tabErreurs = this.state.tabJoueur.map((caseJoueur, caseIndex) => caseJoueur !== tabReponse[caseIndex]);
+            this.setState({ tabErreurs });
+            message.error('Pas la bonne solution',2, this.jeuSuivant);
         }
     }
 
@@ -113,11 +117,12 @@ export default class JeuAddition extends Component {
             <div className="tailleJeu">⊕</div>
             <div className="grilleAddition"><Grille tabGrille={this.state.tab2} taille={4} no={200}></Grille></div>
             <div className="tailleJeu">=</div>
-            <div className="grilleAddition"><GrilleJoueur clic={this.clic} tabGrille={this.state.tabJoueur} taille={4} no={300}></GrilleJoueur></div>
-          </div> 
+            <div className="grilleAddition"><GrilleJoueur clic={this.clic} tabGrille={this.state.tabJoueur} tabErreurs={this.state.tabErreurs} taille={4} no={300}></GrilleJoueur></div>
+                 <div  className="tailleJeu"><Button type="primary" onClick={this.termine}>Vérification</Button></div>
+                  </div> 
           <div className="infoAddition">
-            <div ><CompteRebours temps={90} finTimer={this.finTimer}></CompteRebours></div>
-           <div  className="marge10"><Button onClick={this.termine}>J'ai terminé</Button></div>
+            <div className='marge10' ><CompteRebours temps={90} finTimer={this.finTimer}></CompteRebours></div>
+   
            </div>
            </div> 
            <div className="titreJeu">Addition XOR</div>

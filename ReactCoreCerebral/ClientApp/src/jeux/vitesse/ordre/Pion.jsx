@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { Component } from 'react';
 
 
 export default class Pion extends Component {
@@ -25,6 +25,7 @@ export default class Pion extends Component {
     }
 
     render() {
+        const enMouvement = this.props.mouvement && this.props.donnee.emplacement === -1;
 
         const stylePourGrille =
         {
@@ -36,6 +37,11 @@ export default class Pion extends Component {
             zIndex : 5
         };
 
+        const stylePourMouvement = {
+            cursor: "pointer",
+            zIndex: 5
+        }
+
         const stylePourTableau =
         {
             gridColumnStart: this.props.donnee.emplacement, 
@@ -45,11 +51,14 @@ export default class Pion extends Component {
             zIndex : 5
         }
 
-        return <div className={"pionOr" + " " +  this.rechercherCouleur() + " " + this.rechercherForme() + " "+ this.rechercherTaille()}  
-        style ={this.props.donnee.emplacement === -1 ? 
-            stylePourGrille 
-     :        stylePourTableau} 
-             onClick={this.clickPion} >
+        return <div
+            ref={this.props.elementRef}
+            className={`pionOr ${this.rechercherCouleur()} ${this.rechercherForme()} ${this.rechercherTaille()}${enMouvement ? ' pionMouvementOr' : ''}`}
+            style={enMouvement
+                ? stylePourMouvement
+                : this.props.donnee.emplacement === -1 ? stylePourGrille : stylePourTableau}
+            onClick={this.clickPion}
+        >
       
             {this.props.donnee.valeur}
         </div>

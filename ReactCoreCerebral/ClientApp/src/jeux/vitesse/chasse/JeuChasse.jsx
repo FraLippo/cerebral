@@ -11,7 +11,7 @@ import CompteRebours from '../commun/CompteRebours';
 
 export default class JeuChasse extends Component {
 
-    constructor(props) {
+    constructor() {
         super();
 
 
@@ -197,27 +197,57 @@ export default class JeuChasse extends Component {
                 <meta name="description" content="Le meilleur jeu de lettres pour les amateurs de jeux de réflexion avec des lettres. Un jeu proche des mots mêlées avec cependant quelques différences qui le rendent encore plus passionnant." />
             </Helmet>
             {this.state.finJeu ? <Resultat score={this.state.score} typeExo='vitessechasse'></Resultat> :
-                <div className="espaceJeu"><div className="espaceJeuChasse"><div className='titreJeu'>La chasse aux mots </div>
-                    <div className='margeHaut10'><Button onClick={this.abandon}>Abandon (-10 points)</Button></div>
-
-                    <div className="espaceGrilleChasse">
-                        <Grille clicLettre={this.clicLettre} lettres={this.state.tabLettres} taille={this.state.taille}></Grille>
-
+                <main className="chassePage">
+                    <header className="chasseEntete">
+                        <p>Compose des mots pour vider la grille.</p>
+                    </header>
+                    <div className="chasseDisposition">
+                        <section className="chasseCartePlateau" aria-label="Plateau de lettres">
+                            <div className="chasseTitreSection">
+                             
+                                <Button className="chasseAbandon" onClick={this.abandon}>Abandonner <span>(−10 pts)</span></Button>
+                            </div>
+                            <div className="chasseGrilleCadre">
+                                <Grille clicLettre={this.clicLettre} lettres={this.state.tabLettres} taille={this.state.taille}></Grille>
+                            </div>
+                            <div className="chasseAide">
+                                <div className="chasseTitreAide">
+                                    <strong>Lettres supplémentaires</strong>
+                                    <span>Un coup de pouce pour terminer la grille</span>
+                                </div>
+                                <Aide taille={this.state.taille} aide={this.state.tabAide} clicLettreAide={this.clicLettreAide}></Aide>
+                            </div>
+                        </section>
+                        <aside className="chasseCarteSaisie" aria-label="Mot et résultat">
+                            
+                            <div className="chasseMotTitre">Ton mot</div>
+                            <div className="chasseMot" aria-live="polite">
+                                {this.state.lettresEnCours.length > 0
+                                    ? this.state.lettresEnCours.map((lettre, index) => <span className="chasseJeton" key={index}>{lettre}</span>)
+                                    : <span className="chasseMotVide">Sélectionne les lettres sur le plateau</span>}
+                            </div>
+                            <div className="msgInfoChasse" role="status" aria-live="polite">
+                                {this.state.msgInfo || 'Les mots de 3 lettres ou moins ne sont pas acceptés.'}
+                            </div>
+                            <div className="chasseActions">
+                                <Button type="primary" onClick={this.envoyerMessage}>Valider le mot</Button>
+                                <Button onClick={this.reset}>Effacer</Button>
+                            </div>
+                            <div className="chasseScore">
+                                <span>Score de la partie</span>
+                                <strong>{this.state.score}</strong>
+                            </div>
+                            <div className="chasseTemps">
+                                <span>Temps restant</span>
+                                <CompteRebours temps={90} finTimer={this.finTimer}></CompteRebours>
+                            </div>
+                        </aside>
                     </div>
-                    <p>Lettres supplémentaires pour t'aider à finir la grille.</p>
-                    <Aide taille={this.state.taille} aide={this.state.tabAide} clicLettreAide={this.clicLettreAide}></Aide>
-                </div>
-                    <div className='espaceInfoChasse'>
-                        <div className='lettresChasse'>{this.state.lettresEnCours}</div>
-                        <div className='centre msgInfoChasse'>{this.state.msgInfo}</div>
-                        <div className='centre espaceHaut '><Button className="margeDroit" type="primary" onClick={this.envoyerMessage}>Valider mot</Button>
-                            <Button onClick={this.reset}>Reset</Button>
-                        </div>
-                            <div className='centre espaceHaut'>Score : {this.state.score}</div>
-                            <div className='centre' ><CompteRebours temps={90} finTimer={this.finTimer}></CompteRebours></div>
-
-                    </div>
-                </div>}
+                    <footer className="chasseRegles">
+                          <h1>La chasse aux mots</h1>
+                        Trouve des mots présents dans le dictionnaire. Les mots longs rapportent davantage de points. Utilise les lettres d’aide si tu es bloqué.
+                    </footer>
+                </main>}
         </React.Fragment>
     }
 }

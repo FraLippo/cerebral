@@ -17,7 +17,6 @@ export default class GraphiqueRapidite extends Component {
             resultatsJoueur: [],
             tabPodium: [],
             pourcent: 0,
-            message: ''
 
         }
         this.max = 0;
@@ -29,10 +28,6 @@ export default class GraphiqueRapidite extends Component {
 
         const r = obtenirInfoCategorie(this.props.categorie)
         this.max = r.max;
-
-        this.setState({
-            message: r.message
-        });
 
     }
 
@@ -134,7 +129,7 @@ export default class GraphiqueRapidite extends Component {
 
             <div className='centre'>
                 {this.prenom !== '' && !this.prenom.includes('inconnu') && <div className='fontMoyenne rougeV'>{this.prenom}</div>}
-                <div className='fontMoyenne'>{this.state.message}  </div>   <div className='fontMoyenne'><b>{creerMsgResultat(this.state.pourcent)}</b> </div>
+                <div className='fontMoyenne'><b>{creerMsgResultat(this.state.pourcent, this.props.categorie)}</b></div>
 
                 {this.state.scoreJoueur > 0 && <div className='marge20'>Votre score dans cette catégorie :  <strong>{this.state.scoreJoueur}</strong></div>}
                 {this.state.scoreJoueur > 0 && <div>Votre classement du mois : {this.state.classementJoueur}</div>}

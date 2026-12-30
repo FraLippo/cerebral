@@ -235,13 +235,88 @@ function obtenirInfoCategorie(categorie) {
     }
 }
 
-function creerMsgResultat(pourcentage) {
-    if (pourcentage == 0) return "Pas encore disponible.";
-    if (pourcentage < 25) return 'À développer 🌱';
-    else if (pourcentage < 50) return 'Satisfaisante 📈 ';
-    else if (pourcentage < 75) return 'Bonne 🎯';
-    else if (pourcentage < 100) return 'Excellente ⚡';
-    else if (pourcentage = 100) return 'Exceptionnelle 🏆';
-}
+const messagesResultat = {
+    m: [
+        "Vos résultats en mémorisation ne sont pas encore disponibles. Jouez quelques parties pour découvrir les différents défis proposés.",
+        "La mémorisation demande encore un peu de pratique. Entraînez-vous à retenir des informations et à les retrouver au bon moment.",
+        "Vous commencez à prendre vos repères. Avec un peu de régularité, vous pourrez retenir davantage d'informations et les retrouver plus facilement.",
+        "Vous obtenez des résultats encourageants en mémorisation. Vous parvenez déjà à retenir de nombreuses informations. Continuez à vous entraîner pour progresser.",
+        "Vous avez une bonne mémoire et savez retenir de nombreuses informations. Continuez à varier les exercices pour entretenir cette aptitude.",
+        "Excellent résultat ! Vous faites preuve d'une très bonne capacité à retenir et retrouver des informations. Vous êtes particulièrement à l'aise dans cet exercice.",
+        "Félicitations ! Vous obtenez le score maximal. Votre mémoire vous permet de retenir et de retrouver toutes les informations demandées. Un sans-faute !"
+    ],
+    r: [
+        "Vos résultats en concentration ne sont pas encore disponibles. Jouez quelques parties pour découvrir les différents défis proposés.",
+        "Rester attentif jusqu'au bout n'est pas toujours facile. Entraînez-vous à observer les détails et à ne pas vous laisser distraire.",
+        "Vous commencez à mieux repérer les informations importantes. Continuez à vous exercer pour gagner en attention et en précision.",
+        "Vous obtenez des résultats encourageants. Vous savez déjà rester attentif et repérer de nombreux détails. Poursuivez vos efforts !",
+        "Vous faites preuve d'une bonne attention. Vous savez observer, repérer les détails et rester concentré sur votre objectif.",
+        "Excellent résultat ! Votre attention et votre précision vous permettent de réussir la plupart des défis proposés.",
+        "Félicitations ! Vous obtenez le score maximal. Vous avez repéré tous les éléments demandés sans vous laisser distraire. Un sans-faute !"
+    ],
+    c: [
+        "Vos résultats en calcul mental ne sont pas encore disponibles. Jouez quelques parties pour découvrir les différents défis proposés.",
+        "Le calcul mental demande encore un peu d'entraînement. Prenez le temps de réfléchir aux opérations et de vérifier vos réponses.",
+        "Vous commencez à trouver vos repères dans les calculs. En vous exerçant régulièrement, vous gagnerez en aisance et en rapidité.",
+        "Vous obtenez des résultats encourageants. Vous savez résoudre de nombreuses opérations et choisir les bonnes méthodes de calcul.",
+        "Vous êtes plutôt à l'aise avec les nombres. Vos résultats montrent que vous savez effectuer des calculs et trouver les bonnes réponses.",
+        "Excellent résultat ! Vous maîtrisez très bien les exercices de calcul mental et savez résoudre rapidement les opérations proposées.",
+        "Félicitations ! Vous obtenez le score maximal. Toutes les opérations ont été résolues correctement. Les chiffres ne vous font pas peur !"
+    ],
+  
+l: [
+    "Vos résultats dans les jeux de lettres ne sont pas encore disponibles. Jouez quelques parties pour découvrir les différents défis proposés.",
+    "Les jeux de lettres demandent encore un peu de pratique. Entraînez-vous à retrouver, assembler et reconnaître les mots.",
+    "Vous commencez à prendre vos repères. Continuez à chercher des mots, à repérer les lettres et à explorer les possibilités de la langue.",
+    "Vous obtenez des résultats encourageants. Vous savez déjà retrouver des mots, identifier des combinaisons de lettres et résoudre plusieurs défis.",
+    "Vous êtes à l'aise avec les jeux de lettres. Vous savez repérer les bonnes associations, retrouver des mots et faire preuve d'ingéniosité.",
+    "Excellent résultat ! Vous faites preuve d'une très bonne maîtrise des jeux de lettres. Votre sens de l'observation et votre connaissance des mots vous permettent de relever de nombreux défis.",
+    "Félicitations ! Vous obtenez le score maximal. Les lettres, les associations et les mots n'ont presque plus de secrets pour vous !"
+],
 
+    
+d: [
+    "Vos résultats dans ces exercices ne sont pas encore disponibles. Jouez quelques parties pour découvrir les différents défis proposés.",
+    "Vous avez encore de nombreuses découvertes à faire ! Entraînez-vous à reconnaître les sons, les images, les langues et à mobiliser vos connaissances.",
+    "Vous commencez à prendre vos repères dans des domaines variés. Continuez à explorer, observer, écouter et apprendre pour progresser.",
+    "Vous obtenez des résultats encourageants dans des exercices variés. Vous savez déjà mobiliser vos connaissances, reconnaître certains sons et images et relever des défis de rapidité.",
+    "Vous êtes à l'aise dans plusieurs domaines. Votre curiosité et vos connaissances vous aident à réussir des exercices faisant appel à l'écoute, à l'observation et à la rapidité.",
+    "Excellent résultat ! Vous faites preuve d'une belle polyvalence. Vous savez mobiliser vos connaissances, reconnaître des sons et des images et relever des défis variés avec aisance.",
+    "Félicitations ! Vous obtenez le score maximal. Vous avez brillamment réussi des défis très variés, de la reconnaissance des sons à la culture générale, en passant par les langues et la rapidité d'exécution."
+],
+
+    p: [
+        "Vos résultats en logique ne sont pas encore disponibles. Jouez quelques parties pour les différents défis proposés..",
+        "Les exercices de logique demandent encore un peu de pratique. Prenez le temps d'analyser les indices et de comprendre les mécanismes.",
+        "Vous commencez à mieux repérer les indices et les liens entre les éléments. Continuez à exercer votre raisonnement.",
+        "Vous obtenez des résultats encourageants. Vous savez analyser les situations et trouver des solutions à de nombreux problèmes.",
+        "Vous avez un bon sens logique. Vous savez identifier les indices importants et construire des raisonnements cohérents.",
+        "Excellent résultat ! Vous faites preuve d'une très bonne capacité de raisonnement et savez résoudre efficacement les problèmes proposés.",
+        "Félicitations ! Vous obtenez le score maximal. Tous les problèmes ont été résolus avec succès. Votre logique est redoutable !"
+    ],
+    autre: [
+        "Vos résultats dans les jeux cognitifs ne sont pas encore disponibles. Jouez quelques parties pour découvrir votre profil.",
+        "Vous avez encore de nombreuses occasions de progresser. Entraînez-vous à travers différents jeux pour solliciter votre attention, votre mémoire et votre raisonnement.",
+        "Vous commencez à prendre vos repères dans les différents exercices. Continuez à varier les défis pour développer vos habitudes de réflexion.",
+        "Vous obtenez des résultats encourageants dans les jeux cognitifs. Vous progressez dans plusieurs types d'exercices. Poursuivez vos efforts !",
+        "Vous êtes à l'aise dans de nombreux exercices. Votre attention, votre mémoire et votre capacité de raisonnement sont régulièrement sollicitées.",
+        "Excellent résultat ! Vous réussissez avec aisance de nombreux défis faisant appel à différentes capacités cognitives.",
+        "Félicitations ! Vous obtenez le score maximal. Vous avez relevé tous les défis avec succès. Un très beau parcours !"
+    ]
+};
+
+function creerMsgResultat(pourcentage, categorie) {
+    const resultat = Number(pourcentage);
+    const messages = messagesResultat[categorie] || messagesResultat.autre;
+
+    if (!Number.isFinite(resultat)) return messages[0];
+    if (resultat <= 0) return messages[0];
+      if (resultat <= 10) return messages[1];
+    if (resultat < 25) return messages[2];
+    if (resultat < 50) return messages[3];
+    if (resultat < 75) return messages[4];
+    if (resultat < 100) return messages[5];
+
+    return messages[6];
+}
 export { verifierStatus, nomType, tabJeu, lienAutresJeux, typeJeu, lienVersCategorie, obtenirInfoCategorie, creerMsgResultat };

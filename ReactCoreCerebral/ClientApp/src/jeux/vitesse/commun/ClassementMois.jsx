@@ -133,18 +133,18 @@ export default class ClassementMois extends Component {
             return acc;
         }, {});
 
-        let tabScoreCategorie = ['m', 'r', 'c', 'l', 'd', 'p'].map(x => {
+        let tabScoreCategorie = ['m', 'r', 'c', 'l', 'd', 'p'].map(categorie => {
             return {
-                categorie: lienVersCategorie(x, "legende"),
+                categorie: lienVersCategorie(categorie, "legende"),
                 score: 0,
-                msg: obtenirInfoCategorie(x).message + ' : ' + 'inconnue.'
-
+                msg: creerMsgResultat(0, categorie)
             }
         });
 
         const listeModifiee = Object.entries(sommeScores).map(([categorie, score]) => {
 
             return {
+                code: categorie,
                 categorie: lienVersCategorie(categorie, "legende"),
                 score: Math.min(100, Math.ceil((score / obtenirInfoCategorie(categorie).max) * 100))
             };
@@ -156,7 +156,7 @@ export default class ClassementMois extends Component {
             if (indexScore !== -1) {
 
                 tabScoreCategorie[indexScore].score = listeModifiee[index].score;
-                tabScoreCategorie[indexScore].msg = tabScoreCategorie[indexScore].msg.slice(0, -9) + creerMsgResultat(parseInt(tabScoreCategorie[indexScore].score)) + '.';
+                tabScoreCategorie[indexScore].msg = creerMsgResultat(listeModifiee[index].score, listeModifiee[index].code);
 
             }
 

@@ -176,9 +176,9 @@ const listeJeuxCulture = [
     {
         nom: 'vitessetetris',
         emoji: '🏛️',
-        titre: 'Tetris Musée',
-        sousTitre: 'Pourras-tu reconstituer les tableaux ?',
-        description: "Dans ce jeu, tu dois reconstituer une image à partir des fragments d'image qui tombent du haut de l'écran. Le principe est le même que le jeu Tetris. Sur PC, il faut utiliser les touches directionnelles pour déplacer les pièces. Sur smartphone, on déplace les pièces en glissant le doigt vers la gauche ou la droite sur l'espace de jeu, un appui sur l'écran (tap) fait tomber l'image plus vite. Le score maximum est de 100 (2 x 25 + 50)."
+        titre: 'Puzzle Bubble Musée',
+        sousTitre: 'Pourras-tu reconstituer les tableaux en visant juste ?',
+        description: "Reconstitue le tableau en visant l'une des quatre colonnes. Sur smartphone, glisse ton doigt à gauche ou à droite sur le plateau et relâche pour envoyer le fragment ; les boutons restent disponibles. Sur ordinateur, utilise les flèches gauche et droite puis la barre d'espace. Si tu ne tires pas à temps, le fragment part automatiquement après le compte à rebours. Une mauvaise position te fait recommencer le tableau. Le score maximum est de 100 (2 x 25 + 50)."
     },
     {
         nom: 'vitesseculture',

@@ -196,39 +196,39 @@ function obtenirInfoCategorie(categorie) {
     if (categorie === 'm') {
 
         return {
-            max: 620,
+            max: 800,
             message: 'Votre capacité de mémorisation est '
         }
     } else if (categorie === 'l') {
         return {
-            max: 680,
+            max: 800,
             message: 'Votre aptitude verbale est '
         }
     }
     else if (categorie === 'p') {
         return {
-            max: 710,
+            max: 900,
             message: 'Votre aptitude en logique est '
         }
 
     }
     else if (categorie === 'c') {
         return {
-            max: 500,
+            max: 600,
             message: 'Votre capacité de calcul est '
         }
 
     }
     else if (categorie === 'r') {
         return {
-            max: 1030,
+            max: 1200,
             message: 'Votre capacité de concentration est '
         }
 
     }
     else if (categorie === 'd') {
         return {
-            max: 700,
+            max: 800,
             message: 'Votre aptitude culturelle est '
         }
 

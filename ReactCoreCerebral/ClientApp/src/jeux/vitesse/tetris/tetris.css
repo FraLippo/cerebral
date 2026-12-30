@@ -1,63 +1,235 @@
-.game-wrapper {
-  position: relative;
-  width: 320px;
-  height: 640px; /* include hidden rows (8 rows * 80px) */
-  margin: 0 auto;
- background-color: black;
-  box-sizing: border-box;
-  /* move visual border here so canvas drawing area isn't affected by extra border width */
-  border-left: 3px solid yellow;
-  border-right: 3px solid yellow;
-  border-bottom: 3px solid yellow;
-  overflow: hidden;
+.puzzle-bubble {
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px 16px;
 }
 
-.background-image {
-  position: absolute;
-  width: 100%;
-  height: auto; /* controlled by inline style from JS */
-  top: 160px; /* push down by hiddenRows * cellSize (2 * 80) */
-  opacity: 0.7; /* léger effet fantôme */
+.puzzle-bubble-frame {
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 2px solid #e5bc54;
+  border-radius: 10px;
+  background: #f3f5f6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+.puzzle-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.game-wrapper {
+  position: relative;
+  grid-area: board;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #172536;
+  touch-action: none;
+  user-select: none;
 }
 
 .canvas {
   position: absolute;
   top: 0;
   left: 0;
-  border: none;
-  box-sizing: border-box;
+  display: block;
 }
-  .container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    background-color: transparent;
-  }
-.texteTitre
-{
-  font-size: .8em;
-  color: black;
+
+.puzzle-controls {
+  display: flex;
+  width: 100%;
+  grid-area: controls;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.puzzle-piece-preview {
+  display: block;
+}
+
+.puzzle-aim {
+  height: 54px;
+  color: #183c65;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 54px;
+  transform-origin: center 80%;
+}
+
+.puzzle-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.puzzle-buttons button {
+  min-width: 54px;
+  min-height: 46px;
+  border: 1px solid #b4bec8;
+  border-radius: 8px;
+  background: #fff;
+  color: #183c65;
+  font-size: 24px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.puzzle-buttons button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.puzzle-buttons .puzzle-send {
+  min-width: 92px;
+  background: #225c8f;
+  border-color: #225c8f;
+  color: #fff;
+  font-size: 17px;
+}
+
+.puzzle-countdown {
+  min-height: 22px;
+  color: #183c65;
+  font-size: 14px;
+  font-weight: 700;
   text-align: center;
 }
-.game-message {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 8px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  color: white;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  z-index: 50;
+
+.puzzle-touch-hint {
+  display: none;
 }
-.game-message.error {
-  background: rgba(200,40,40,0.95);
+
+.puzzle-reference-image {
+  display: block;
+  grid-area: reference;
+  width: 220px;
+  max-width: 100%;
+  max-height: 140px;
+  object-fit: contain;
 }
-.game-message.success {
-  background: rgba(40,180,80,0.95);
+
+.puzzle-bubble-frame > .texteTitre {
+  margin: 0;
 }
-.game-message.info {
-  background: rgba(60,120,200,0.95);
+
+.puzzle-bubble-frame > .marge20 {
+  margin: 0;
+}
+
+.texteTitre {
+  color: #20252a;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+@media (min-width: 740px) {
+  .puzzle-content {
+    display: grid;
+    grid-template-areas:
+      "board reference"
+      "controls reference";
+    grid-template-columns: var(--board-width) var(--board-width);
+    grid-template-rows: var(--board-height) auto;
+    column-gap: 12px;
+    row-gap: 4px;
+    align-items: start;
+  }
+
+  .puzzle-reference-image {
+    width: var(--board-width);
+    height: var(--board-height);
+    max-width: none;
+    max-height: none;
+    object-fit: fill;
+  }
+}
+
+@media (max-width: 739px) {
+  .puzzle-bubble {
+    padding: 2px 6px 4px;
+  }
+
+  .puzzle-bubble-frame {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .puzzle-content {
+    gap: 1px;
+  }
+
+  .puzzle-controls {
+    gap: 1px;
+  }
+
+  .puzzle-aim {
+    height: 34px;
+    font-size: 32px;
+    line-height: 34px;
+  }
+
+  .puzzle-buttons {
+    gap: 8px;
+  }
+
+  .puzzle-buttons button {
+    min-height: 38px;
+  }
+
+  .puzzle-countdown {
+    min-height: 18px;
+    font-size: 12px;
+  }
+
+  .puzzle-touch-hint {
+    display: block;
+    color: #43576a;
+    font-size: 11px;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  .puzzle-reference-image {
+    width: var(--board-width);
+    max-width: 100%;
+    max-height: none;
+    object-fit: contain;
+  }
+
+  .puzzle-bubble-frame > .marge20 {
+    margin: 0;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 740px) {
+  .puzzle-bubble {
+    padding-top: 4px;
+  }
+
+  .puzzle-bubble-frame {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .puzzle-aim {
+    height: 42px;
+    font-size: 40px;
+    line-height: 42px;
+  }
+
+  .puzzle-buttons button {
+    min-height: 40px;
+  }
+
 }

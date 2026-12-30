@@ -5,871 +5,591 @@ import { Helmet } from 'react-helmet';
 import './tetris.css';
 import { message } from 'antd';
 
+const COLS = 4;
+const SHOT_ANIMATION_TIME = 450;
+
 export default class JeuTetris extends Component {
   constructor(props) {
     super(props);
     this.dataJeu = [
       [
-        {img : 'image3.jpg',
-        titre : "Danseuse créole - Henri Matisse (extrait)"
-        },
-         {img : 'image31.jpg',
-        titre : "Le Foyer de la danse à l'Opéra de la rue Le Peletier - Edgar Degas"
-        },
-         {img : 'image32.jpg',
-        titre : "Souvenir d'Océanie - Henri Matisse (extrait)"
-        }
-
+        { img: 'image3.jpg', titre: 'Danseuse créole - Henri Matisse (extrait)' },
+        { img: 'image31.jpg', titre: "Le Foyer de la danse à l'Opéra de la rue Le Peletier - Edgar Degas" },
+        { img: 'image32.jpg', titre: "Souvenir d'Océanie - Henri Matisse (extrait)" }
       ],
       [
-        {img : 'image4.jpg',
-        titre : "Jaune-rouge-bleu -  Vassily Kandinsky (extrait)"
-        },
-         {img : 'image41.jpg',
-        titre : "Le Lavandou de Nicolas de Staël (extrait)"
-        },
-         {img : 'image42.jpg',
-        titre : "Grisande - Maurice Estève"
-        }
+        { img: 'image4.jpg', titre: 'Jaune-rouge-bleu - Vassily Kandinsky (extrait)' },
+        { img: 'image41.jpg', titre: 'Le Lavandou de Nicolas de Staël (extrait)' },
+        { img: 'image42.jpg', titre: 'Grisande - Maurice Estève' }
       ],
-        [
-        {img : 'image5.jpg',
-        titre : "Les Régates - Raoul Dufy"
-        },
-         {img : 'image51.jpg',
-        titre : "Femmes et oiseau dans la nuit - Joan Miró"
-        },
-         {img : 'image52.jpg',
-        titre : "La Lecture - Pablo Picasso "
-        }
+      [
+        { img: 'image5.jpg', titre: 'Les Régates - Raoul Dufy' },
+        { img: 'image51.jpg', titre: 'Femmes et oiseau dans la nuit - Joan Miró' },
+        { img: 'image52.jpg', titre: 'La Lecture - Pablo Picasso' }
       ]
-    ]
-     this.level = 0;
-    this.canvasRef = React.createRef();
-    this.image = new Image();
+    ];
+
+    this.level = 0;
+    this.rows = 2;
     this.cellSize = 80;
-    this.cols = 4;
-    this.rows = this.level+2;
-    this.hiddenRows = 6 - this.level ; // extra invisible rows at top to give player time
-    // configurable bottom spacing (fraction of viewport height reserved at bottom)
-    this.bottomSpacePercent = (props && props.bottomSpacePercent !== undefined) ? props.bottomSpacePercent : 0.15;
-    // minimum reserved bottom space (can be overridden via props.minBottomSpacePercent)
-    this.minBottomSpacePercent = (props && props.minBottomSpacePercent !== undefined) ? props.minBottomSpacePercent : 0.15;
-
-    // game state
-    this.grid = Array.from({ length: this.rows + this.hiddenRows }, () => Array(this.cols).fill(null));
-    this.piecesBag = [];
-    this.currentPiece = null; // {col, row, x, y, srcRow, srcCol}
-    this.dropSpeed = 60; // px/s (unused for stepped movement)
-    this.dropInterval = 800; // ms per cell (saccadé)
-    this.dropAccumulator = 0; // ms
-    this.lastTime = null;
+    this.image = new Image();
+    this.canvasRef = React.createRef();
+    this.previewRef = React.createRef();
+    this.grid = [];
+    this.targets = [];
+    this.pieceIndex = 0;
+    this.currentPiece = null;
+    this.flight = null;
     this.animationId = null;
-    this.locking = false;
-    this.keyState = { left: false, right: false, down: false };
-    this.lastMoveTime = 0;
-
-    this.handleKeyDown = this.handleKeyDown.bind(this);
-    this.handleKeyUp = this.handleKeyUp.bind(this);
-    this.loop = this.loop.bind(this);
-    // touch tracking for mobile
-    this.touch = { startX: null, startY: null, startTime: 0 };
-    this.downTimeoutId = null;
-    this.handleTouchStart = this.handleTouchStart.bind(this);
-    this.handleTouchMove = this.handleTouchMove.bind(this);
-    this.handleTouchEnd = this.handleTouchEnd.bind(this);
-    this.axisLock = null; // 'horizontal' when player initiated horizontal move
-    this.ignoreDownUntilKeyUp = false;
- 
-    this.messageTimeoutId = null;
-    this.restartTimeoutId = null;
-    this.infoGame = [];
-    this.state = {
-    imageSrc: null,
-    nomTableau : '',
-    score : 0,
-    afficheResultat : false
-  };
-  }
-
- selectImages()
- {
-
-    for (let index = 0; index < this.dataJeu.length; index++) {
-     
-      const randomData =
-    this.dataJeu[index][Math.floor(Math.random() * this.dataJeu[index].length)]; 
- 
-      this.infoGame.push(randomData);
-    }
-
- }
-
-componentDidMount() {
- this.selectImages();
-  this.image = new Image();
-
-  this.image.onload = () => {
-    this.initCanvas();
-    this.initGame();
-  };
-
-  this.image.src = `/images/tetris/${this.infoGame[this.level].img}`;
-  this.setState({ imageSrc: this.image.src, nomTableau : this.infoGame[this.level].titre });
-}
-
-endGame()
-{
-  window.removeEventListener('keydown', this.handleKeyDown);
-    window.removeEventListener('keyup', this.handleKeyUp);
-    if (this.animationId) cancelAnimationFrame(this.animationId);
-    // remove touch listeners
-    const canvas = this.canvasRef.current;
-    if (canvas) {
-      canvas.removeEventListener('touchstart', this.handleTouchStart);
-      canvas.removeEventListener('touchmove', this.handleTouchMove);
-      canvas.removeEventListener('touchend', this.handleTouchEnd);
-    }
-    if (this.downTimeoutId) {
-      clearTimeout(this.downTimeoutId);
-      this.downTimeoutId = null;
-    }
-    this.axisLock = null;
-    if (this.handleResize) window.removeEventListener('resize', this.handleResize);
-      
-      if (this.restartTimeoutId) {
-        clearTimeout(this.restartTimeoutId);
-        this.restartTimeoutId = null;
-      }
-      if (this.nextLevelTimeout) {
-        clearTimeout(this.nextLevelTimeout);
-        this.nextLevelTimeout = null;
-      }
-}
-
-  componentWillUnmount() {
-  this.endGame();
-  }
-
-  initCanvas() {
-    this.suppressSpawn = false;
+    this.countdownIntervalId = null;
     this.restartTimeoutId = null;
     this.nextLevelTimeout = null;
-    const internalRows = this.rows + this.hiddenRows;
-    const canvas = this.canvasRef.current;
-    const wrapper = canvas.parentElement && canvas.parentElement.parentElement ? canvas.parentElement.parentElement : canvas.parentElement;
-    const padding = 20; // leave some space
-
-    // compute device pixel ratio once so it's available to later code
-    const ratio = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
-    this.dpr = ratio;
-
-    // determine display sizes; declare in outer scope so they're always available below
-    let displayWidth;
-    let displayHeight;
-
-    // if we've previously locked a canvas size (to keep canvas stable across level changes), reuse it
-    if (this.lockedCanvasSize) {
-      this.cellSize = this.lockedCanvasSize.cellSize;
-      displayWidth = this.lockedCanvasSize.displayWidth;
-      displayHeight = this.lockedCanvasSize.displayHeight;
-      canvas.style.width = `${displayWidth}px`;
-      canvas.style.height = `${displayHeight}px`;
-      canvas.style.display = 'block';
-      canvas.width = Math.max(1, Math.floor(displayWidth * ratio));
-      canvas.height = Math.max(1, Math.floor(displayHeight * ratio));
-    } else {
-      // compute available height as viewport minus bottom reserved percent
-      // enforce minimum reserved percent using `minBottomSpacePercent`
-      const reserved = Math.max(this.minBottomSpacePercent, Math.min(0.9, this.bottomSpacePercent));
-      const availableHeight = Math.max(100, Math.floor(window.innerHeight * (1 - reserved)) - padding);
-      // prefer parent width when available to better fit layouts
-      const parentWidth = wrapper ? wrapper.clientWidth : window.innerWidth;
-      const availableWidth = Math.max(100, parentWidth - padding);
-
-      // choose cell size tohiddenRowsnextlevel
-      //  fit both directions
-      let cellSizeByHeight = Math.floor(availableHeight / internalRows);
-      let cellSizeByWidth = Math.floor(availableWidth / this.cols);
-      let newCellSize = Math.max(16, Math.min(cellSizeByHeight, cellSizeByWidth));
-      // cap the cell size to 320px (allow larger play area on big phones)
-      newCellSize = Math.min(newCellSize, 320);
-
-      this.cellSize = newCellSize;
-
-      displayWidth = this.cols * this.cellSize;
-      displayHeight = internalRows * this.cellSize; // include hidden rows so empty cells appear at top
-      canvas.style.width = `${displayWidth}px`;
-      canvas.style.height = `${displayHeight}px`;
-      // avoid inline element whitespace by making canvas a block
-      canvas.style.display = 'block';
-      canvas.width = Math.max(1, Math.floor(displayWidth * ratio));
-      canvas.height = Math.max(1, Math.floor(displayHeight * ratio));
-
-      // lock this canvas size so changing `rows`/`hiddenRows` on nextLevel doesn't resize it
-      this.lockedCanvasSize = { cellSize: this.cellSize, displayWidth, displayHeight };
-    }
-
-    // size wrapper and background to match canvas (use CSS pixel sizes)
-    if (wrapper) {
-      // account for wrapper borders: compute border widths and add them
-      const cs = (typeof window !== 'undefined' && window.getComputedStyle) ? window.getComputedStyle(wrapper) : null;
-      const bl = cs ? parseFloat(cs.borderLeftWidth) || 0 : 0;
-      const br = cs ? parseFloat(cs.borderRightWidth) || 0 : 0;
-      // when box-sizing:border-box is used, setting width to displayWidth+bl+br
-      // makes the inner content area equal to displayWidth
-      wrapper.style.width = `${displayWidth + bl + br}px`;
-      wrapper.style.height = `${displayHeight}px`;
-      const bg = wrapper.querySelector('.background-image');
-      if (bg) {
-        bg.style.width = `${displayWidth}px`;
-        bg.style.height = `${this.rows * this.cellSize}px`; // only visible rows
-        bg.style.top = `${this.hiddenRows * this.cellSize}px`;
-      }
-    }
-
-    const ctx = canvas.getContext('2d');
-    // set transform so drawing uses CSS pixels coordinates
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.imageSmoothingEnabled = false;
-  }
-
-  initGame() {
-    // reset grid (including hidden rows)
-    this.grid = Array.from({ length: this.rows + this.hiddenRows }, () => Array(this.cols).fill(null));
-
-    window.addEventListener('keydown', this.handleKeyDown);
-    window.addEventListener('keyup', this.handleKeyUp);
-    // responsive resize
+    this.placedInColumn = Array(COLS).fill(0);
+    this.selectedColumn = 1;
+    this.touchAim = { active: false, pointerId: null };
+    this.gameEnded = false;
+    this.handleKeyDown = this.handleKeyDown.bind(this);
     this.handleResize = this.handleResize.bind(this);
+    this.handlePointerDown = this.handlePointerDown.bind(this);
+    this.handlePointerMove = this.handlePointerMove.bind(this);
+    this.handlePointerUp = this.handlePointerUp.bind(this);
+    this.handlePointerCancel = this.handlePointerCancel.bind(this);
+    this.loop = this.loop.bind(this);
+    this.finTimer = this.finTimer.bind(this);
+
+    this.state = {
+      nomTableau: '',
+      score: 0,
+      afficheResultat: false,
+      shotCountdown: null,
+      shooting: false,
+      selectedColumn: this.selectedColumn
+    };
+  }
+
+  componentDidMount() {
+    this.infoGame = this.dataJeu.map(
+      (level) => level[Math.floor(Math.random() * level.length)]
+    );
+    window.addEventListener('keydown', this.handleKeyDown);
     window.addEventListener('resize', this.handleResize);
-
-    // touch controls on canvas
-    const canvas = this.canvasRef.current;
-    if (canvas) {
-      canvas.addEventListener('touchstart', this.handleTouchStart, { passive: false });
-      canvas.addEventListener('touchmove', this.handleTouchMove, { passive: false });
-      canvas.addEventListener('touchend', this.handleTouchEnd, { passive: false });
-    }
-
-    this.spawnPiece();
-    this.lastTime = performance.now();
-    this.dropAccumulator = 0;
-    this.animationId = requestAnimationFrame(this.loop);
+    this.loadLevelImage();
   }
 
-  handleResize() {
-    // on explicit resize we want to recompute sizes (clear the locked canvas size)
-    this.lockedCanvasSize = null;
-    this.initCanvas();
-    this.renderGame();
+  componentWillUnmount() {
+    this.endGame();
   }
 
-  spawnPiece() {
-    // choose a random column that is not full (this determines the target tile)
-    const availableCols = [];
-    for (let c = 0; c < this.cols; c++) {
-      // column considered full when the top VISIBLE row (hiddenRows index) is filled
-      if (!this.grid[this.hiddenRows][c]) availableCols.push(c);
+  endGame() {
+    this.gameEnded = true;
+    this.touchAim.active = false;
+    this.touchAim.pointerId = null;
+    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('resize', this.handleResize);
+    this.clearCountdown();
+    if (this.animationId) {
+      cancelAnimationFrame(this.animationId);
+      this.animationId = null;
     }
-    if (availableCols.length === 0) {
-      console.log('All columns full - game complete');
-      this.currentPiece = null;
-      return;
-    }
-    const targetCol = availableCols[Math.floor(Math.random() * availableCols.length)];
-    // find the target row (first empty from bottom) for that column, searching visible area
-    const internalRows = this.rows + this.hiddenRows;
-    let targetRow = -1;
-    for (let r = internalRows - 1; r >= this.hiddenRows; r--) {
-      if (!this.grid[r][targetCol]) {
-        targetRow = r;
-        break;
-      }
-    }
-    if (targetRow === -1) {
-      console.log('No empty slot found in chosen column', targetCol);
-      this.spawnPiece();
-      return;
-    }
-
-    // choose a random starting column for the falling piece (can be different from targetCol)
-    const startCol = Math.floor(Math.random() * this.cols);
-    const row = 0; // start above visible area (in hidden rows)
-    const x = startCol * this.cellSize;
-    const y = row * this.cellSize;
-    // srcRow/srcCol chosen to be the tile that belongs at the end of the chosen column
-    // convert internal row index to image row index (subtract hiddenRows)
-    const srcRow = targetRow - this.hiddenRows;
-    const srcCol = targetCol;
-    this.currentPiece = { col: startCol, row, x, y, srcRow, srcCol };
-    // ensure the new piece does not immediately inherit any accumulated drop time
-    this.dropAccumulator = 0;
-    // clear any axis lock so player can start new moves
-    this.axisLock = null;
-    // ensure down state is reset so new piece isn't accelerated if key was held
-    this.keyState.down = false;
-    if (this.downTimeoutId) {
-      clearTimeout(this.downTimeoutId);
-      this.downTimeoutId = null;
-    }
-    // ignore physical "down" key until it's released (prevents hold-through)
-    this.ignoreDownUntilKeyUp = true;
-  }
-
-  loop(now) {
-    const dtMs = now - this.lastTime;
-    this.lastTime = now;
-
-    const internalRows = this.rows + this.hiddenRows;
-
-    if (this.currentPiece) {
-      // horizontal movement is grid-based and immediate (with small cooldown)
-      const moveInterval = 120; // ms between repeated lateral moves
-      // lateral movement handled in handleKeyDown via tryMove, but allow holding with cooldown
-      if (this.keyState.left && now - this.lastMoveTime > moveInterval) {
-        this.tryMove(-1);
-        this.lastMoveTime = now;
-      }
-      if (this.keyState.right && now - this.lastMoveTime > moveInterval) {
-        this.tryMove(1);
-        this.lastMoveTime = now;
-      }
-
-      // stepped drop: only accelerate when a true vertical input is active and axis not locked
-      const interval = (this.keyState.down && this.axisLock !== 'horizontal') ? this.dropInterval / 8 : this.dropInterval;
-      this.dropAccumulator += dtMs;
-      while (this.dropAccumulator >= interval) {
-        this.dropAccumulator -= interval;
-        // move down one grid row
-        this.currentPiece.row += 1;
-        this.currentPiece.y = this.currentPiece.row * this.cellSize;
-
-        // check collision/lock
-        if (
-          this.currentPiece.row >= internalRows ||
-          (this.currentPiece.row >= this.hiddenRows && this.grid[this.currentPiece.row] && this.grid[this.currentPiece.row][this.currentPiece.col])
-        ) {
-          const lockRow = this.currentPiece.row - 1;
-          if (lockRow < this.hiddenRows) {
-                // avoid duplicate handling if already locking or suppressed
-                if (this.locking || this.suppressSpawn) return;
-                this.locking = true;
-                // piece locked above visible area -> treat as incorrect placement
-                const errDuration = 1200;
-                message.error('Mauvaise position', .5);
-                this.suppressSpawn = true;
-                if (this.restartTimeoutId) {
-                  clearTimeout(this.restartTimeoutId);
-                  this.restartTimeoutId = null;
-                }
-                // stop loop until restart
-                if (this.animationId) {
-                  cancelAnimationFrame(this.animationId);
-                  this.animationId = null;
-                }
-                this.currentPiece = null;
-                this.restartTimeoutId = setTimeout(() => {
-                  this.restartTimeoutId = null;
-                  this.restartGame();
-                }, errDuration);
-                return;
-          }
-          this.lockPiece(lockRow, this.currentPiece.col, this.currentPiece.srcRow, this.currentPiece.srcCol);
-          // reset down key so next piece doesn't inherit speed
-          this.keyState.down = false;
-          if (!this.suppressSpawn) this.spawnPiece();
-          break; // stop processing further drops this frame
-        }
-      }
-    }
-
-    this.renderGame();
-    this.animationId = requestAnimationFrame(this.loop);
-  }
-
-  lockPiece(row, col, srcRow, srcCol) {
-    // prevent re-entrant locking
-    if (this.locking) return;
-    this.locking = true;
-
-    // defensive: if row/col out of bounds, treat as incorrect placement
-    if (!this.grid[row] || col < 0 || col >= this.cols) {
-      const errDuration = 1200;
-      message.error('Mauvaise position', .5); 
-      this.suppressSpawn = true;
-      if (this.restartTimeoutId) { clearTimeout(this.restartTimeoutId); this.restartTimeoutId = null; }
-      if (this.animationId) { cancelAnimationFrame(this.animationId); this.animationId = null; }
-      this.currentPiece = null;
-      this.restartTimeoutId = setTimeout(() => {
-        this.restartTimeoutId = null;
-        this.restartGame();
-      }, errDuration);
-      return;
-    }
-    // srcRow is image-row (0..rows-1); convert placed row to image-row by subtracting hiddenRows
-    const placedImageRow = row - this.hiddenRows;
-    const correct = srcRow === placedImageRow && srcCol === col;
-    this.grid[row][col] = { srcRow, srcCol, correct };
-    // ensure down is not stuck for the next piece
-    this.keyState.down = false;
-    // clear any pending down timeout
-    if (this.downTimeoutId) {
-      clearTimeout(this.downTimeoutId);
-      this.downTimeoutId = null;
-    }
-    // reset drop accumulator so next piece doesn't immediately drop
-    this.dropAccumulator = 0;
-    // release axis lock when a tile is placed
-    this.axisLock = null;
-    // ignore physical down until keyup to avoid carry-over
-    this.ignoreDownUntilKeyUp = true;
-
-    // show error message if placement incorrect and restart same level
-    if (!correct) {
-      const errDuration = 1000;
-      message.error('Mauvaise position',.5);
-      // prevent spawning next piece while error message is showing
-      this.suppressSpawn = true;
-      if (this.restartTimeoutId) {
-        clearTimeout(this.restartTimeoutId);
-        this.restartTimeoutId = null;
-      }
-      this.restartTimeoutId = setTimeout(() => {
-        this.restartTimeoutId = null;
-        this.restartGame();
-      }, errDuration);
-      return;
-    }
-
-    // check victory: every visible cell must be filled and correct
-    // if we're suppressing spawns (error or success message active), skip victory check
-    if (this.suppressSpawn) return;
-    const internalRows = this.rows + this.hiddenRows;
-    let allFilled = true;
-    for (let r = this.hiddenRows; r < internalRows; r++) {
-      for (let c = 0; c < this.cols; c++) {
-        const cell = this.grid[r][c];
-        if (!cell || !cell.correct) {
-          allFilled = false;
-          break;
-        }
-      }
-      if (!allFilled) break;
-    }
-    if (allFilled) {
-      // immediately stop the current piece and animation to prevent further descent
-      this.currentPiece = null;
-      if (this.animationId) {
-        cancelAnimationFrame(this.animationId);
-        this.animationId = null;
-      }
-      const successDuration = 1500;
-      // show in-game message and prevent new pieces from spawning
-      message.success('Bravo — image reconstituée !');
-      this.suppressSpawn = true;
-      if (this.nextLevelTimeout) {
-        clearTimeout(this.nextLevelTimeout);
-        this.nextLevelTimeout = null;
-      }
-      if (this.level === 2)
-      {
-        this.endGame();
-          this.setState({afficheResultat : true, score: this.state.score + 50});
-      }
-      else
-      {
-         this.setState({score: this.state.score + 25});
-      }
-              this.nextLevelTimeout = setTimeout(() => {
-        this.nextLevelTimeout = null;
-        this.nextLevel();
-      }, successDuration);
-      return;
-    }
-    // release locking for normal placement (no restart / no victory)
-    this.locking = false;
-  }
-
-  restartGame() {
-    // clear various timeouts
-    if (this.downTimeoutId) {
-      clearTimeout(this.downTimeoutId);
-      this.downTimeoutId = null;
-    }
-   
     if (this.restartTimeoutId) {
       clearTimeout(this.restartTimeoutId);
       this.restartTimeoutId = null;
     }
-    if (this.pendingSpawnTimeout) {
-      clearTimeout(this.pendingSpawnTimeout);
-      this.pendingSpawnTimeout = null;
+    if (this.nextLevelTimeout) {
+      clearTimeout(this.nextLevelTimeout);
+      this.nextLevelTimeout = null;
     }
-    // stop loop if running
-    if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
-      this.animationId = null;
-    }
+  }
 
-    // reset game state
-    this.grid = Array.from({ length: this.rows + this.hiddenRows }, () => Array(this.cols).fill(null));
+  clearCountdown() {
+    if (this.countdownIntervalId) {
+      clearInterval(this.countdownIntervalId);
+      this.countdownIntervalId = null;
+    }
+  }
+
+  loadLevelImage() {
+    const levelInfo = this.infoGame[this.level];
+    this.image.onload = () => {
+      if (this.gameEnded) return;
+      this.initLevel();
+      this.setState({ nomTableau: levelInfo.titre });
+    };
+    this.image.src = `/images/tetris/${levelInfo.img}`;
+  }
+
+  initLevel() {
+    this.rows = this.level + 2;
+    this.setCanvasSize();
+    this.grid = Array.from({ length: this.rows }, () => Array(COLS).fill(null));
+    this.placedInColumn = Array(COLS).fill(0);
+    this.pieceIndex = 0;
     this.currentPiece = null;
-    this.dropAccumulator = 0;
-    this.lastTime = performance.now();
+    this.flight = null;
+    this.selectedColumn = 1;
+    this.targets = this.createPieceOrder();
+    this.setState({
+      selectedColumn: this.selectedColumn,
+      shotCountdown: null,
+      shooting: false
+    });
+    this.renderGame();
+    this.showNextPiece();
+  }
 
-    // spawn first piece (visible) and restart loop
-    // allow spawning again
-    this.suppressSpawn = false;
-    this.locking = false;
-    this.spawnPiece(true);
+  setCanvasSize() {
+    const canvas = this.canvasRef.current;
+    if (!canvas) return;
+    const maxWidth = Math.max(144, window.innerWidth - 56);
+    const maxHeight = Math.max(
+      120,
+      window.innerHeight * (window.innerWidth < 740 ? 0.45 : 0.53)
+    );
+    this.cellSize = Math.max(
+      36,
+      Math.min(80, Math.floor(maxWidth / COLS), Math.floor(maxHeight / this.rows))
+    );
+    const ratio = window.devicePixelRatio || 1;
+    this.dpr = ratio;
+    canvas.width = COLS * this.cellSize * ratio;
+    canvas.height = this.rows * this.cellSize * ratio;
+    canvas.style.width = `${COLS * this.cellSize}px`;
+    canvas.style.height = `${this.rows * this.cellSize}px`;
+    const wrapper = canvas.parentElement;
+    if (wrapper) {
+      wrapper.style.width = `${COLS * this.cellSize}px`;
+      wrapper.style.height = `${this.rows * this.cellSize}px`;
+    }
+    this.renderGame();
+  }
+
+  handleResize() {
+    if (!this.gameEnded && this.image.complete && this.image.naturalWidth) {
+      this.setCanvasSize();
+      this.renderGame();
+    }
+  }
+
+  createPieceOrder() {
+    const placed = Array(COLS).fill(0);
+    const pieces = [];
+    while (pieces.length < this.rows * COLS) {
+      const availableColumns = placed
+        .map((count, column) => (count < this.rows ? column : -1))
+        .filter((column) => column >= 0);
+      const targetCol = availableColumns[Math.floor(Math.random() * availableColumns.length)];
+      const targetRow = placed[targetCol];
+      pieces.push({ srcRow: targetRow, srcCol: targetCol, targetRow, targetCol });
+      placed[targetCol] += 1;
+    }
+    return pieces;
+  }
+
+  getShotCountdown() {
+    return Math.max(1, 8 - this.level);
+  }
+
+  startCountdown() {
+    this.clearCountdown();
+    if (this.gameEnded || !this.currentPiece) return;
+    this.setState({ shotCountdown: this.getShotCountdown() });
+    this.countdownIntervalId = setInterval(() => {
+      if (this.gameEnded || this.state.shooting) {
+        this.clearCountdown();
+        return;
+      }
+      if (this.state.shotCountdown <= 1) {
+        this.clearCountdown();
+        this.setState({ shotCountdown: null }, () => this.shootPiece());
+      } else {
+        this.setState((state) => ({ shotCountdown: state.shotCountdown - 1 }));
+      }
+    }, 1000);
+  }
+
+  showNextPiece() {
+    if (this.gameEnded || this.pieceIndex >= this.targets.length) return;
+    this.currentPiece = this.targets[this.pieceIndex];
+    this.setState({ shooting: false, shotCountdown: this.getShotCountdown() }, () => {
+      this.renderPreview();
+      this.renderGame();
+      this.startCountdown();
+    });
+  }
+
+  renderPreview() {
+    const canvas = this.previewRef.current;
+    if (!canvas || !this.currentPiece || !this.image.complete) return;
+    const size = this.cellSize;
+    const ratio = this.dpr || 1;
+    canvas.width = size * ratio;
+    canvas.height = size * ratio;
+    canvas.style.width = `${size}px`;
+    canvas.style.height = `${size}px`;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    ctx.drawImage(
+      this.image,
+      this.currentPiece.srcCol * (this.image.width / COLS),
+      this.currentPiece.srcRow * (this.image.height / this.rows),
+      this.image.width / COLS,
+      this.image.height / this.rows,
+      0,
+      0,
+      size,
+      size
+    );
+  }
+
+  moveAim(direction) {
+    if (this.state.shooting || this.gameEnded) return;
+    this.selectedColumn = (this.selectedColumn + direction + COLS) % COLS;
+    this.setState({ selectedColumn: this.selectedColumn });
+    this.renderGame();
+  }
+
+  updateAimFromPointer(clientX) {
+    const canvas = this.canvasRef.current;
+    if (!canvas) return;
+    const bounds = canvas.getBoundingClientRect();
+    if (!bounds.width) return;
+    const position = Math.max(0, Math.min(0.999999, (clientX - bounds.left) / bounds.width));
+    const column = Math.floor(position * COLS);
+    if (column === this.selectedColumn) return;
+    this.selectedColumn = column;
+    this.setState({ selectedColumn: column });
+    this.renderGame();
+  }
+
+  handlePointerDown(event) {
+    if (
+      event.pointerType !== 'touch' ||
+      !this.currentPiece ||
+      this.state.shooting ||
+      this.gameEnded
+    ) return;
+    event.preventDefault();
+    this.touchAim.active = true;
+    this.touchAim.pointerId = event.pointerId;
+    if (typeof event.currentTarget.setPointerCapture === 'function') {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    this.updateAimFromPointer(event.clientX);
+  }
+
+  handlePointerMove(event) {
+    if (!this.touchAim.active || event.pointerId !== this.touchAim.pointerId) return;
+    event.preventDefault();
+    this.updateAimFromPointer(event.clientX);
+  }
+
+  handlePointerUp(event) {
+    if (!this.touchAim.active || event.pointerId !== this.touchAim.pointerId) return;
+    event.preventDefault();
+    this.updateAimFromPointer(event.clientX);
+    this.touchAim.active = false;
+    this.touchAim.pointerId = null;
+    this.shootPiece();
+  }
+
+  handlePointerCancel(event) {
+    if (!this.touchAim.active || event.pointerId !== this.touchAim.pointerId) return;
+    this.touchAim.active = false;
+    this.touchAim.pointerId = null;
+  }
+
+  shootPiece() {
+    if (!this.currentPiece || this.flight || this.state.shooting || this.gameEnded) return;
+    this.clearCountdown();
+    this.touchAim.active = false;
+    this.touchAim.pointerId = null;
+    const preview = this.previewRef.current;
+    if (preview) {
+      preview.getContext('2d').clearRect(0, 0, preview.width, preview.height);
+    }
+    this.flight = {
+      piece: this.currentPiece,
+      column: this.selectedColumn,
+      startedAt: performance.now()
+    };
+    this.setState({ shooting: true, shotCountdown: null });
     this.animationId = requestAnimationFrame(this.loop);
   }
 
-  nextLevel() {
-    // stop current loop and listeners
-    if (this.animationId) {
-      cancelAnimationFrame(this.animationId);
+  loop(now) {
+    if (!this.flight || this.gameEnded) {
       this.animationId = null;
-    }
-    window.removeEventListener('keydown', this.handleKeyDown);
-    window.removeEventListener('keyup', this.handleKeyUp);
-    if (this.handleResize) window.removeEventListener('resize', this.handleResize);
-    // remove touch listeners
-    const canvas = this.canvasRef.current;
-    if (canvas) {
-      canvas.removeEventListener('touchstart', this.handleTouchStart);
-      canvas.removeEventListener('touchmove', this.handleTouchMove);
-      canvas.removeEventListener('touchend', this.handleTouchEnd);
-    }
-
-    // clear timeouts
-    if (this.downTimeoutId) { clearTimeout(this.downTimeoutId); this.downTimeoutId = null; }
-    if (this.pendingSpawnTimeout) { clearTimeout(this.pendingSpawnTimeout); this.pendingSpawnTimeout = null; }
-
-    // advance level
-    this.level = (this.level + 1) % Math.max(1, this.infoGame.length);
-    // update rows/hiddenRows based on level
-    this.rows = this.level + 2;
-    this.hiddenRows = Math.max(0, 6 - this.level);
-    this.dropInterval = 800 - (200 * this.level);
-    // reset grid and state
-    this.grid = Array.from({ length: this.rows + this.hiddenRows }, () => Array(this.cols).fill(null));
-    this.currentPiece = null;
-    this.dropAccumulator = 0;
-
-    // allow spawning for the next level
-    this.suppressSpawn = false;
-    this.locking = false;
-
-    // load next image then re-init canvas and game
-    this.image.onload = () => {
-      this.initCanvas();
-      this.initGame();
-    };
-    const nextImg = this.infoGame && this.infoGame[this.level] ? this.infoGame[this.level].img : null;
-    if (nextImg) {
-      this.image.src = `/images/tetris/${nextImg}`;
-      this.setState({ imageSrc: this.image.src, nomTableau : this.infoGame[this.level].titre });
-    } else {
-      // fallback: just restart without changing image
-      this.initCanvas();
-      this.initGame();
-    }
-  }
-
-
-
-  handleKeyDown(e) {
-    const now = performance.now();
-    if (e.key === 'ArrowLeft') {
-      this.keyState.left = true;
-      this.axisLock = 'horizontal';
-      // immediate attempt to move left
-      if (this.currentPiece && now - this.lastMoveTime > 0) {
-        this.tryMove(-1);
-        this.lastMoveTime = now;
-      }
-    }
-    if (e.key === 'ArrowRight') {
-      this.keyState.right = true;
-      this.axisLock = 'horizontal';
-      if (this.currentPiece && now - this.lastMoveTime > 0) {
-        this.tryMove(1);
-        this.lastMoveTime = now;
-      }
-    }
-    if (e.key === 'ArrowDown') {
-      // only accept a down press if we're not ignoring held key from previous piece
-      if (!this.ignoreDownUntilKeyUp && this.axisLock !== 'horizontal') this.keyState.down = true;
-    }
-    // if (e.key === ' ' || e.key === 'Spacebar') {
-    //   // hard drop
-    //   if (this.currentPiece) {
-    //     const internalRows = this.rows + this.hiddenRows;
-    //     let r = this.currentPiece.row + 1;
-    //     while (r < internalRows && !this.grid[r][this.currentPiece.col]) r++;
-    //     const targetRow = r - 1;
-    //     if (targetRow < this.hiddenRows) {
-    //       // avoid duplicate handling if already locking or suppressed
-    //       if (this.locking || this.suppressSpawn) return;
-    //       this.locking = true;
-    //       // piece would land above visible area -> treat as incorrect placement
-    //       const errDuration = 1200;
-    //       message.error('Mauvaise position', .5);
-    //       this.suppressSpawn = true;
-    //       if (this.restartTimeoutId) {
-    //         clearTimeout(this.restartTimeoutId);
-    //         this.restartTimeoutId = null;
-    //       }
-    //       if (this.animationId) {
-    //         cancelAnimationFrame(this.animationId);
-    //         this.animationId = null;
-    //       }
-    //       this.currentPiece = null;
-    //       this.restartTimeoutId = setTimeout(() => {
-    //         this.restartTimeoutId = null;
-    //         this.restartGame();
-    //       }, errDuration);
-    //       return;
-    //     }
-    //     this.lockPiece(targetRow, this.currentPiece.col, this.currentPiece.srcRow, this.currentPiece.srcCol);
-    //     if (!this.suppressSpawn) this.spawnPiece();
-    //   }
-    // }
-  }
-
-  handleKeyUp(e) {
-    if (e.key === 'ArrowLeft') {
-      this.keyState.left = false;
-      if (!this.keyState.right) this.axisLock = null;
-    }
-    if (e.key === 'ArrowRight') {
-      this.keyState.right = false;
-      if (!this.keyState.left) this.axisLock = null;
-    }
-    if (e.key === 'ArrowDown') {
-      this.keyState.down = false;
-      // releasing the physical key allows future downs to be registered
-      this.ignoreDownUntilKeyUp = false;
-    }
-  }
-
-  tryMove(dx) {
-    if (!this.currentPiece) return false;
-    const targetCol = this.currentPiece.col + dx;
-    const row = this.currentPiece.row;
-    if (targetCol < 0 || targetCol >= this.cols) return false;
-    // block movement if there is a tile at the same row on that side
-    // allow lateral movement while piece is in hidden rows
-    if (row >= this.hiddenRows && this.grid[row] && this.grid[row][targetCol]) return false;
-    // otherwise move
-    this.currentPiece.col = targetCol;
-    this.currentPiece.x = targetCol * this.cellSize;
-    return true;
-  }
-
-  // Touch handlers for mobile
-  handleTouchStart(e) {
-    if (!e.touches || e.touches.length === 0) return;
-    const t = e.touches[0];
-    this.touch.startX = t.clientX;
-    this.touch.startY = t.clientY;
-    this.touch.startTime = Date.now();
-  }
-
-  handleTouchMove(e) {
-    // prevent page scroll while interacting with game
-    if (e.cancelable) e.preventDefault();
-    if (!e.touches || e.touches.length === 0) return;
-    const t = e.touches[0];
-    const curX = t.clientX;
-    const curY = t.clientY;
-    const dx = curX - this.touch.startX;
-    const dy = curY - this.touch.startY;
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-
-    // horizontal drag: move by columns as the finger crosses column boundaries
-    if (absX > absY) {
-      // ensure drop acceleration is not active during horizontal drag
-      this.keyState.down = false;
-      // mark that player started a horizontal move
-      this.axisLock = 'horizontal';
-      const step = this.cellSize; // pixels per column
-      // determine how many columns we've crossed since last anchor
-      const crossed = Math.floor(absX / step);
-      if (crossed > 0) {
-        const dir = dx > 0 ? 1 : -1;
-        // move one column per crossed step and advance anchor
-        for (let i = 0; i < crossed; i++) {
-          this.tryMove(dir);
-          this.touch.startX += dir * step;
-        }
-      }
       return;
     }
+    this.renderGame(now);
+    if (now - this.flight.startedAt >= SHOT_ANIMATION_TIME) {
+      const { piece, column } = this.flight;
+      this.flight = null;
+      this.animationId = null;
+      this.placePiece(piece, column);
+      return;
+    }
+    this.animationId = requestAnimationFrame(this.loop);
   }
 
-  handleTouchEnd(e) {
-    if (this.touch.startX === null) return;
-    const touch = (e.changedTouches && e.changedTouches[0]) || null;
-    const endX = touch ? touch.clientX : this.touch.startX;
-    const endY = touch ? touch.clientY : this.touch.startY;
-    const dx = endX - this.touch.startX;
-    const dy = endY - this.touch.startY;
-    const absX = Math.abs(dx);
-    const absY = Math.abs(dy);
-    const threshold = 30; // minimum pixels to consider a swipe
-    const tapThreshold = 10; // small movement = tap
-    const tapTimeLimit = 300; // ms
-    const duration = Date.now() - this.touch.startTime;
+  placePiece(piece, column) {
+    const row = this.placedInColumn[column];
+    if (row < 0 || row >= this.rows) {
+      this.handleWrongPlacement();
+      return;
+    }
+    const correct = piece.targetCol === column && piece.targetRow === row;
+    this.grid[row][column] = { srcRow: piece.srcRow, srcCol: piece.srcCol, correct };
+    this.placedInColumn[column] += 1;
+    this.currentPiece = null;
+    this.renderGame();
 
-    if (absX > absY && absX > threshold) {
-      // horizontal swipe
-      if (dx > 0) this.tryMove(1);
-      else this.tryMove(-1);
-      // release axis lock after swipe ends
-      this.axisLock = null;
-    } else if (absX <= tapThreshold && absY <= tapThreshold && duration <= tapTimeLimit) {
-      // tap: immediate hard drop
-      if (this.currentPiece) {
-        const internalRows = this.rows + this.hiddenRows;
-        let r = this.currentPiece.row + 1;
-        while (r < internalRows && !this.grid[r][this.currentPiece.col]) r++;
-        const targetRow = r - 1;
-        if (targetRow < this.hiddenRows) {
-          // avoid duplicate handling if already locking or suppressed
-          if (this.locking || this.suppressSpawn) return;
-          this.locking = true;
-          // piece would land above visible area -> treat as incorrect placement
-          const errDuration = 1200;
-           message.error('Mauvaise position', .5);
-          this.suppressSpawn = true;
-          if (this.restartTimeoutId) {
-            clearTimeout(this.restartTimeoutId);
-            this.restartTimeoutId = null;
-          }
-          if (this.animationId) {
-            cancelAnimationFrame(this.animationId);
-            this.animationId = null;
-          }
-          this.currentPiece = null;
-          this.restartTimeoutId = setTimeout(() => {
-            this.restartTimeoutId = null;
-            this.restartGame();
-          }, errDuration);
-          return;
-        }
-        this.lockPiece(targetRow, this.currentPiece.col, this.currentPiece.srcRow, this.currentPiece.srcCol);
-        // Force render to show the piece in its final position before victory message
-        this.renderGame();
-        if (!this.suppressSpawn) this.spawnPiece();
-      }
+    if (!correct) {
+      this.handleWrongPlacement();
+      return;
     }
 
-    this.touch.startX = null;
-    this.touch.startY = null;
-    this.touch.startTime = 0;
-    // release axis lock when touch ends
-    this.axisLock = null;
+    this.pieceIndex += 1;
+    if (this.pieceIndex === this.targets.length) {
+      this.finishLevel();
+    } else {
+      this.showNextPiece();
+    }
   }
 
-  renderGame() {
+  handleWrongPlacement() {
+    this.clearCountdown();
+    this.currentPiece = null;
+    this.renderGame();
+    message.error('Mauvaise position — recommence ce tableau !', 1);
+    this.setState({ shooting: false, shotCountdown: null });
+    this.restartTimeoutId = setTimeout(() => {
+      this.restartTimeoutId = null;
+      if (this.gameEnded) return;
+      this.grid = Array.from({ length: this.rows }, () => Array(COLS).fill(null));
+      this.placedInColumn = Array(COLS).fill(0);
+      this.pieceIndex = 0;
+      this.currentPiece = null;
+      this.targets = this.createPieceOrder();
+      this.selectedColumn = 1;
+      this.setState({ selectedColumn: this.selectedColumn });
+      this.renderGame();
+      this.showNextPiece();
+    }, 1000);
+  }
+
+  finishLevel() {
+    this.clearCountdown();
+    this.currentPiece = null;
+    message.success('Bravo — image reconstituée !');
+    if (this.level === this.infoGame.length - 1) {
+      this.setState((state) => ({
+        afficheResultat: true,
+        score: state.score + 50,
+        shooting: false
+      }));
+      this.endGame();
+      return;
+    }
+    this.setState((state) => ({ score: state.score + 25, shooting: false }));
+    this.nextLevelTimeout = setTimeout(() => {
+      this.nextLevelTimeout = null;
+      if (this.gameEnded) return;
+      this.level += 1;
+      this.loadLevelImage();
+    }, 1500);
+  }
+
+  handleKeyDown(event) {
+    if (this.state.afficheResultat || this.state.shooting) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.moveAim(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.moveAim(1);
+    } else if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      this.shootPiece();
+    }
+  }
+
+  renderGame(now) {
     const canvas = this.canvasRef.current;
+    if (!canvas || !this.image.complete || !this.image.naturalWidth) return;
     const ctx = canvas.getContext('2d');
     const ratio = this.dpr || 1;
-    const displayWidth = canvas.width / ratio;
-    const displayHeight = canvas.height / ratio;
-    ctx.clearRect(0, 0, displayWidth, displayHeight);
+    const width = COLS * this.cellSize;
+    const height = this.rows * this.cellSize;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#172536';
+    ctx.fillRect(0, 0, width, height);
 
-    const srcCellW = this.image.width / this.cols;
-    const srcCellH = this.image.height / this.rows;
-    // draw placed tiles for all internal rows (hidden rows appear at top)
-    const internalRows = this.rows + this.hiddenRows;
-    for (let r = 0; r < internalRows; r++) {
-      for (let c = 0; c < this.cols; c++) {
-        const cell = this.grid[r][c];
+    for (let row = 0; row < this.rows; row++) {
+      for (let column = 0; column < COLS; column++) {
+        const cell = this.grid[row] && this.grid[row][column];
+        const x = column * this.cellSize;
+        const y = row * this.cellSize;
         if (cell) {
-          const sx = cell.srcCol * srcCellW;
-          const sy = cell.srcRow * srcCellH;
-          const dx = c * this.cellSize;
-          const dy = r * this.cellSize;
-          ctx.drawImage(this.image, sx, sy, srcCellW, srcCellH, dx, dy, this.cellSize, this.cellSize);
+          ctx.drawImage(
+            this.image,
+            cell.srcCol * (this.image.width / COLS),
+            cell.srcRow * (this.image.height / this.rows),
+            this.image.width / COLS,
+            this.image.height / this.rows,
+            x,
+            y,
+            this.cellSize,
+            this.cellSize
+          );
           if (!cell.correct) {
-            ctx.fillStyle = 'rgba(255,0,0,0.25)';
-            ctx.fillRect(dx, dy, this.cellSize, this.cellSize);
+            ctx.fillStyle = 'rgba(220, 35, 35, 0.42)';
+            ctx.fillRect(x, y, this.cellSize, this.cellSize);
           }
         }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.64)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, this.cellSize - 1, this.cellSize - 1);
       }
     }
 
-    // draw current piece at its internal row position (hidden rows are visible at top)
-    if (this.currentPiece) {
-      const srcX = this.currentPiece.srcCol * srcCellW;
-      const srcY = this.currentPiece.srcRow * srcCellH;
-      const drawY = this.currentPiece.row * this.cellSize;
-      ctx.drawImage(this.image, srcX, srcY, srcCellW, srcCellH, this.currentPiece.x, drawY, this.cellSize, this.cellSize);
-      ctx.strokeStyle = '#cccccc';
-      ctx.strokeRect(this.currentPiece.x, drawY, this.cellSize, this.cellSize);
+    const targetColumn = this.flight ? this.flight.column : this.selectedColumn;
+    const targetRow = this.placedInColumn[targetColumn];
+    if (this.currentPiece && targetRow < this.rows) {
+      const x = targetColumn * this.cellSize;
+      const y = targetRow * this.cellSize;
+      ctx.fillStyle = 'rgba(255, 213, 79, 0.18)';
+      ctx.fillRect(x + 2, y + 2, this.cellSize - 4, this.cellSize - 4);
+      ctx.strokeStyle = '#ffd54f';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(x + 2, y + 2, this.cellSize - 4, this.cellSize - 4);
     }
 
-    // // grid lines: draw 1px crisp lines using a 0.5px offset and clamp
-    // ctx.strokeStyle = '#cccccc';
-    // ctx.lineWidth = 1;
-    // const maxX = displayWidth - 1;
-    // const maxY = displayHeight - 1;
-    // // draw vertical separators for columns, but skip the right-most border
-    // for (let x = 0; x < this.cols; x++) {
-    //   const px = Math.min(x * this.cellSize, maxX);
-    //   ctx.beginPath();
-    //   ctx.moveTo(px + 0.5, 0.5);
-    //   ctx.lineTo(px + 0.5, maxY + 0.5);
-    //   ctx.stroke();
-    // }
-    // // draw horizontal grid lines but skip the top border (y=0) to match Tetris style
-    // for (let y = 1; y <= internalRows; y++) {
-    //   const py = Math.min(y * this.cellSize, maxY);
-    //   ctx.beginPath();
-    //   ctx.moveTo(0.5, py + 0.5);
-    //   ctx.lineTo(maxX + 0.5, py + 0.5);
-    //   ctx.stroke();
-    // }
+    if (this.flight) {
+      const progress = Math.min(1, (now - this.flight.startedAt) / SHOT_ANIMATION_TIME);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      const row = this.placedInColumn[this.flight.column];
+      const fromX = width / 2 - this.cellSize / 2;
+      const fromY = height + this.cellSize * 0.65;
+      const toX = this.flight.column * this.cellSize;
+      const toY = Math.max(0, row) * this.cellSize;
+      const x = fromX + (toX - fromX) * eased;
+      const y = fromY + (toY - fromY) * eased;
+      const piece = this.flight.piece;
+      ctx.drawImage(
+        this.image,
+        piece.srcCol * (this.image.width / COLS),
+        piece.srcRow * (this.image.height / this.rows),
+        this.image.width / COLS,
+        this.image.height / this.rows,
+        x,
+        y,
+        this.cellSize,
+        this.cellSize
+      );
+    }
   }
-      finTimer = () =>
-        {
-    
-          this.endGame();
-            this.setState({afficheResultat : true});
-        }
 
+  finTimer() {
+    this.endGame();
+    this.setState({ afficheResultat: true });
+  }
 
   render() {
-    return (<React.Fragment>
-     <Helmet>
-                    <title>Tetris Musée</title>
-                    <meta name="description" content="Un tetris culturel où le but est de reconstituer des tableaux célèbres." />
-    
-                </Helmet>
-                {this.state.afficheResultat ?
-                 <Resultat score={this.state.score} typeExo='vitessetetris'></Resultat> :
-    <div>
-
-      <div className="game-wrapper">
-        {this.state.imageSrc && (
-          <img className="background-image" src={this.state.imageSrc} alt="jeu" />
+    const arrowAngles = [-35, -12, 12, 35];
+    return (
+      <React.Fragment>
+        <Helmet>
+          <title>Puzzle Bubble Musée</title>
+          <meta name="description" content="Reconstituez des tableaux célèbres en visant et en envoyant leurs fragments." />
+        </Helmet>
+        {this.state.afficheResultat ? (
+          <Resultat score={this.state.score} typeExo="vitessetetris" />
+        ) : (
+          <div className="puzzle-bubble">
+            <div className="puzzle-bubble-frame">
+              <div
+                className="puzzle-content"
+                style={{
+                  '--board-width': `${COLS * this.cellSize}px`,
+                  '--board-height': `${this.rows * this.cellSize}px`
+                }}
+              >
+                <div
+                  className="game-wrapper"
+                  onPointerDown={this.handlePointerDown}
+                  onPointerMove={this.handlePointerMove}
+                  onPointerUp={this.handlePointerUp}
+                  onPointerCancel={this.handlePointerCancel}
+                >
+                  <canvas ref={this.canvasRef} className="canvas" aria-label="Plateau de jeu" />
+                </div>
+                <div className="puzzle-controls">
+                  <canvas
+                    ref={this.previewRef}
+                    className="puzzle-piece-preview"
+                    aria-label="Fragment à placer"
+                  />
+                  <div
+                    className="puzzle-aim"
+                    style={{ transform: `rotate(${arrowAngles[this.state.selectedColumn]}deg)` }}
+                    aria-label={`Visée vers la colonne ${this.state.selectedColumn + 1}`}
+                  >
+                    ↑
+                  </div>
+                  <div className="puzzle-buttons">
+                    <button
+                      type="button"
+                      onClick={() => this.moveAim(-1)}
+                      disabled={this.state.shooting}
+                      aria-label="Viser la colonne précédente"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      className="puzzle-send"
+                      onClick={() => this.shootPiece()}
+                      disabled={this.state.shooting || !this.currentPiece}
+                    >
+                      Envoi
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => this.moveAim(1)}
+                      disabled={this.state.shooting}
+                      aria-label="Viser la colonne suivante"
+                    >
+                      →
+                    </button>
+                  </div>
+                  <div className="puzzle-countdown" aria-live="polite">
+                    {this.state.shotCountdown !== null
+                      ? `Tir automatique dans ${this.state.shotCountdown}…`
+                      : 'Choisis une colonne'}
+                  </div>
+                  <div className="puzzle-touch-hint">
+                    Sur le plateau, glisse à gauche ou à droite et relâche pour tirer.
+                  </div>
+                </div>
+                {this.state.nomTableau && (
+                  <img
+                    className="puzzle-reference-image"
+                    src={this.image.src}
+                    alt={`Aperçu du tableau : ${this.state.nomTableau}`}
+                  />
+                )}
+              </div>
+              <div className="texteTitre">{this.state.nomTableau}</div>
+              <div className="marge20 centre">
+                <CompteRebours temps={120} finTimer={this.finTimer} />
+              </div>
+            </div>
+          </div>
         )}
-        <div className="container">
-          <canvas ref={this.canvasRef} className="canvas"></canvas>
-        </div>
-  
-      </div>    <div className='texteTitre'>{this.state.nomTableau}</div>
-      <div className="marge20 centre"> <CompteRebours temps={120} finTimer={this.finTimer}></CompteRebours></div>
-      
-      </div>}
       </React.Fragment>
-   );
+    );
   }
 }
-
-

@@ -117,9 +117,9 @@ export default class TestCulture extends Component {
           Envie de stimuler votre cerveau quelques minutes par jour ? Cette page rassemble plusieurs mini-jeux rapides et accessibles qui font travailler la mémoire, la logique, la perception, la concentration et la culture générale. Chaque jeu est court, ludique et idéal pour progresser à votre rythme.
         </p>
 
-        <h3>Tetris Musée - Reconstituez un tableau célèbre</h3>
+        <h3>Puzzle Bubble Musée - Reconstituez un tableau célèbre</h3>
         <p>
-          Assemblez les fragments qui tombent pour reformer une œuvre d'art. Ce jeu entraîne la <strong>perception visuelle</strong>, la <strong>mémoire spatiale</strong> et la <strong>concentration</strong>, tout en vous faisant découvrir ou redécouvrir des tableaux célèbres.
+          Reconstitue le tableau en visant l'une des quatre colonnes. Ce jeu entraîne la <strong>perception visuelle</strong>, la <strong>mémoire spatiale</strong> et la <strong>concentration</strong>, tout en vous faisant découvrir ou redécouvrir des tableaux célèbres.
         </p>
 
         <h3>Reconnaissance des notes musicales</h3>

@@ -33,7 +33,7 @@ function nomType(type) {
         case "vitesseoperation":
             return "Les 4 opérations";
         case "vitessechemin":
-            return "Retrouver son chemin";
+            return "L'île aux trésors";
         case "vitesseburger":
             return "Préparer des burgers";
         case "vitesselettres":
@@ -47,7 +47,7 @@ function nomType(type) {
         case "vitessezoo":
             return "Le zoo";
         case "vitessetresor":
-            return "La chasse au trésor";
+            return "La chasse aux pièces";
         case "vitesseaddition":
             return "L'addition XOR";
         case "vitesseforme":

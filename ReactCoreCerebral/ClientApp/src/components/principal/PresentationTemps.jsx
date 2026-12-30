@@ -146,8 +146,8 @@ export default class PresentationTemps extends Component {
 <h3>Les grands champions de notre concours du mois</h3>
             <p className='fontMoyenne'><div className='champVitesse'>Gwendal x2</div>  <div className='champVitesse'>Meneleus</div> <div className='champVitesse'>Quentin x2</div> <div className='champVitesse'>rvteo x2</div> <div className='champVitesse'>waïra x2</div>
                 <div className='champVitesse legendaire'><b>Lili55 x24</b></div><div className='champVitesse'>Fitness</div>
-                <div className='champVitesse'>LoloLaReine x2</div><div className='champVitesse'>Soso x4</div><div className='champVitesse'>Elfi x2</div><div className='champVitesse'>pantx</div>👑<div className='champVitesse champion-mois'>Soso</div>👑</p>
-            <div className='centre'><b>Nouvelle victoire pour Soso, bravo !📅</b></div>
+                <div className='champVitesse'>LoloLaReine x2</div><div className='champVitesse'>Soso x5</div><div className='champVitesse'>Elfi x2</div><div className='champVitesse'>pantx</div>👑<div className='champVitesse champion-mois'>Soso</div>👑</p>
+            <div className='centre'><b>Encore une victoire pour Soso, bravo !📅</b></div>
           
 
             <div gutter={8} className="espaceHaut">

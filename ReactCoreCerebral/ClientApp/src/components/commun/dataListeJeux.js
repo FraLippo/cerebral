@@ -269,7 +269,7 @@ const listeJeuxPlanification = [
     {
         nom: 'vitessetresor',
         emoji: '🪙',
-        titre: 'La chasse au trésor',
+        titre: 'La chasse aux pièces',
         sousTitre: 'Donne les bonnes instructions pour ramasser les pièces.',
         description: 'Ramasser le plus rapidement possible les pièces disséminées dans une grille en indiquant la direction des pièces à votre personnage. Chaque pièce récoltée te fait gagner 2 points. Ramasser toutes les pièces ajoute un bonus de 2 points. Il y a un malus de 5 points si tu n’arrives pas à ramasser toutes les pièces sur la grille. Le temps alloué est de 60 secondes.'
     },
@@ -282,10 +282,10 @@ const listeJeuxPlanification = [
     },
     {
         nom: 'vitessechemin',
-        emoji: '⬆️',
-        titre: 'Retrouver son chemin',
-        sousTitre: 'Es-tu assez attentif pour indiquer la bonne case ?',
-        description: 'Trouver la sortie en suivant les flèches. On t’indique le point de départ et tu dois trouver le point d’arrivée, le chemin est indiqué par une suite de flèches (haut, bas, droite, gauche). Tu as 60 secondes pour réaliser le meilleur score. Chaque bonne réponse rapporte 1 point.'
+        emoji: '🏴‍☠️',
+        titre: "L'île aux trésors",
+        sousTitre: 'Sauras-tu suivre les indices pour trouver le coffre ?',
+        description: 'Repère le rocher, la croix ou le drapeau pirate sur la carte de l’île, puis suis la suite de flèches pour trouver le trésor. Les parcours se complexifient jusqu’au quatrième niveau et deux itinéraires conditionnels apparaissent à partir du troisième. Chaque trésor rapporte 15 points, et terminer les cinq niveaux rapporte un bonus de 50 points. Tu as 60 secondes.'
     }
 ];
 

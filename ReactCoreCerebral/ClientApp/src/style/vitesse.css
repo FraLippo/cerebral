@@ -808,26 +808,433 @@ a:has(.jeu-emoji) {
 }
 
 /* chemin */
-.centreGrilleChemin {
+.ileTresorFond {
+    box-sizing: border-box;
+    min-height: calc(100vh - 60px);
+    padding: clamp(6px, 3vw, 6px);
+    background:
+        linear-gradient(145deg, rgba(0, 56, 78, 0.42), rgba(0, 37, 53, 0.56)),
+        url('/images/jeux/mer.webp') center / cover fixed;
+}
+
+.ileTresorJeu {
+    box-sizing: border-box;
+    width: min(100%, 980px);
+    margin: 0 auto;
+    padding: clamp(8px, 4vw, 8px);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    border-radius: 26px;
+    background: rgba(250, 248, 236, 0.96);
+    box-shadow: 0 18px 48px rgba(0, 32, 46, 0.32);
+    color: #263a32;
+}
+
+.ileTresorEntete {
+    margin-bottom: 18px;
+    text-align: center;
+}
+
+.ileTresorEnteteBas {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #e2e5d7;
+}
+
+.ileTresorEntete > span {
+    color: #a36b35;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.ileTresorEntete h1 {
+    margin: 4px 0;
+    color: #254735;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    font-weight: 800;
+}
+
+.ileTresorEntete p {
+    margin: 0;
+    color: #68766d;
+}
+
+.ileTresorStatistiques {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 18px 0px;
+}
+
+.ileTresorStatistiques > div {
+    display: flex;
+    min-width: 130px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 14px;
+    border: 1px solid #e2e5d7;
+    border-radius: 12px;
+    background: #fff;
+    color: #708074;
+    font-size: 0.82rem;
+}
+
+.ileTresorStatistiques strong {
+    color: #2e543a;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ileTresorStatistiques small {
+    color: #899489;
+    font-size: 0.75rem;
+}
+
+.ileTresorDisposition {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px;
+    align-items: center;
+    gap: 18px;
+}
+
+.ileTresorPlateau {
+    min-width: 0;
+}
+
+.grilleIle {
+    box-sizing: border-box;
+    display: grid;
+    width: min(100%, 440px);
+    aspect-ratio: 1;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0 auto;
+    padding: 9px;
+    overflow: hidden;
+    border: 5px solid #a17a45;
+    border-radius: 24px;
+    background:
+        radial-gradient(ellipse at 50% 45%, #e9d79e, #c7b271);
+    box-shadow: inset 0 0 0 2px rgba(255, 249, 213, 0.5), 0 8px 18px rgba(55, 69, 43, 0.2);
+}
+
+.caseIle {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(115, 126, 71, 0.2);
+    border-radius: 9px;
+    background: linear-gradient(145deg, #f3e8bc, #e6d69e);
+    color: #334c38;
+    font-family: inherit;
+    font-size: clamp(1rem, 3vw, 1.65rem);
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.caseIle:hover {
+    z-index: 1;
+    transform: translateY(-2px) scale(1.04);
+    background: #fff1c5;
+    box-shadow: 0 3px 8px rgba(65, 74, 41, 0.22);
+}
+
+.caseIle:focus-visible {
+    z-index: 2;
+    outline: 3px solid #2e6e8e;
+    outline-offset: 1px;
+}
+
+.caseIle.caseTresorTrouve {
+    border: 2px solid #fff4b4;
+    background: linear-gradient(145deg, #ffdf69, #f1ad2f);
+    box-shadow: 0 0 0 3px #996126, 0 0 22px rgba(255, 207, 55, 0.9);
+    font-size: clamp(1.5rem, 5vw, 2.4rem);
+    animation: apparitionTresorIle 350ms ease-out both;
+}
+
+@keyframes apparitionTresorIle {
+    from {
+        opacity: 0.3;
+        transform: scale(0.55);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.ileTresorCarte {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    margin-top: 4px;
+    padding: 16px 18px;
+    border: 2px solid #b4975a;
+    border-radius: 5px 15px 5px 15px;
+    background:
+        linear-gradient(90deg, rgba(166, 129, 62, 0.07) 1px, transparent 1px),
+        linear-gradient(rgba(166, 129, 62, 0.07) 1px, transparent 1px),
+        linear-gradient(120deg, #fff8e3, #f1e2b9);
+    background-size: 18px 18px, 18px 18px, auto;
+    box-shadow: 0 5px 12px rgba(81, 67, 34, 0.14), inset 0 0 0 4px rgba(255, 255, 255, 0.38);
+}
+
+.ileTresorCarteTitre {
+    color: #70552c;
+    font-size: 0.9rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.ileTresorIndice p {
+    margin: 6px 0 0;
+    color: #4c5946;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ileTresorDirections {
+    display: flex;
     width: 100%;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+    border: 1px solid rgba(112, 85, 44, 0.28);
+    border-radius: 10px;
+    background: rgba(255, 253, 242, 0.72);
+}
+
+.ileTresorDirections span {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border: 1px solid #d7c18e;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #fffdf4, #f3e8c8);
+    box-shadow: 0 2px 3px rgba(86, 68, 35, 0.15);
+}
+
+.ileTresorDirections img {
+    display: block;
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+.ileTresorBranches {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.ileTresorBranche {
+    min-width: 0;
+    padding: 3px;
+    border: 1px dashed #bda675;
+    border-radius: 10px;
+    background: rgba(255, 253, 242, 0.6);
+}
+
+.ileTresorBranche p {
+    min-height: 22px;
+    margin: 0 0 8px;
+    color: #5d5036;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.ileTresorBranche .ileTresorDirections {
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.ileTresorBranche .ileTresorDirections span {
+    width: 38px;
+    height: 38px;
+}
+
+.ileTresorBranche .ileTresorDirections img {
+    width: 32px;
+    height: 32px;
+}
+
+.ileTresorPanneau {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center
+    gap: 16px;
+    padding: 18px 14px;
+    border: 1px solid #dce5dc;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(38, 56, 46, 0.07);
+    text-align: center;
 }
 
-.grilleChemin {
-    font-size: 1.2em;
-    display: grid;
-    grid-template-columns: repeat(7, 50px);
-    grid-template-rows: repeat(7, 50px)
-}
-
-.caseChemin {
+.ileTresorChrono {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    border: 2px solid #a29ae1
+    gap: 8px;
+    color: #657469;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.ileTresorRetour {
+    padding: 10px;
+    border-radius: 12px;
+    background: #eef3ed;
+    color: #617265;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.ileTresorRetour.tresorTrouve {
+    background: #fff2ce;
+    color: #78541e;
+    font-weight: 800;
+}
+
+@media screen and (max-width: 720px) {
+    .ileTresorFond {
+        padding: 10px;
+        background-attachment: scroll;
+    }
+
+    .ileTresorJeu {
+        padding: 16px;
+        border-radius: 20px;
+    }
+
+    .ileTresorEntete {
+        margin-bottom: 12px;
+    }
+
+    .ileTresorDisposition {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .ileTresorPanneau {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .ileTresorRetour {
+        grid-column: 1 / -1;
+    }
+
+    .grilleIle {
+        width: min(100%, 380px);
+    }
+
+    .ileTresorCarte {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .ileTresorDirections {
+        justify-content: center;
+        max-width: none;
+        gap: 6px;
+    }
+}
+
+@media screen and (max-width: 430px) {
+    .ileTresorFond {
+        padding: 6px;
+    }
+
+    .ileTresorJeu {
+        padding: 12px 9px;
+        border-radius: 16px;
+    }
+
+    .ileTresorEntete h1 {
+        font-size: 1.65rem;
+    }
+
+    .ileTresorEntete p {
+        font-size: 0.82rem;
+    }
+
+    .ileTresorStatistiques {
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    .ileTresorStatistiques > div {
+        min-width: 0;
+        flex: 1;
+        gap: 8px;
+        padding: 7px 9px;
+        font-size: 0.72rem;
+    }
+
+    .grilleIle {
+        width: min(100%, 330px);
+        gap: 3px;
+        padding: 6px;
+        border-width: 4px;
+        border-radius: 17px;
+    }
+
+    .caseIle {
+        border-radius: 6px;
+        font-size: clamp(0.9rem, 5vw, 1.35rem);
+    }
+
+    .ileTresorCarte {
+        gap: 8px;
+        margin-top: 10px;
+        padding: 11px;
+    }
+
+    .ileTresorIndice p {
+        font-size: 0.95rem;
+    }
+
+    .ileTresorDirections {
+        gap: 5px;
+        max-width: none;
+    }
+
+    .ileTresorDirections span {
+        width: 38px;
+        height: 38px;
+    }
+
+    .ileTresorDirections img {
+        width: 33px;
+        height: 33px;
+    }
+
+    .ileTresorPanneau {
+        grid-template-columns: 0.85fr 1.15fr;
+    }
 }
 
 /* podium */

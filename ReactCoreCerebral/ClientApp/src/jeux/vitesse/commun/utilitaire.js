@@ -286,7 +286,7 @@ d: [
 ],
 
     p: [
-        "Vos résultats en logique ne sont pas encore disponibles. Jouez quelques parties pour les différents défis proposés..",
+        "Vos résultats en logique ne sont pas encore disponibles. Jouez quelques parties pour découvrir votre profil.",
         "Les exercices de logique demandent encore un peu de pratique. Prenez le temps d'analyser les indices et de comprendre les mécanismes.",
         "Vous commencez à mieux repérer les indices et les liens entre les éléments. Continuez à exercer votre raisonnement.",
         "Vous obtenez des résultats encourageants. Vous savez analyser les situations et trouver des solutions à de nombreux problèmes.",

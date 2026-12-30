@@ -42,39 +42,53 @@ public async Task<string> ObtenirResultatGpt(string prenom, int scoreTotal, Dict
         private static string PreparerRequeteGpt(Dictionary<string, int> resultatCategorie, string prenom)
         {
             prenom = Regex.Replace(prenom, @"@\d+", "");
+
             return $@"
-Voici les résultats d'un test cognitif standardisé.
-Les scores sont indexés sur une moyenne de 100 :
-- 100 correspond à un très bon niveau
-- un score supérieur à 100 indique une performance exceptionnelle
-- un score de 50 est une performance satisfaisante
+Tu es un chroniqueur spécialisé dans les profils cognitifs, les métiers, la culture et les défis intellectuels.
 
-Résultats :
-Mémoire : {resultatCategorie.GetValueOrDefault("m")}
-Calcul : {resultatCategorie.GetValueOrDefault("c")}
-Logique : {resultatCategorie.GetValueOrDefault("p")}
-Vocabulaire : {resultatCategorie.GetValueOrDefault("l")}
-Concentration : {resultatCategorie.GetValueOrDefault("r")}
-Culture générale : {resultatCategorie.GetValueOrDefault("d")}
+Voici les résultats obtenus par un joueur lors d'une série de jeux cérébraux.
 
-Consignes :
-1. Analyse le profil cognitif de manière objective et structurée.
-2. Décris les environnements ou situations dans lesquels ce profil peut être à l'aise.
-3. Propose des domaines d'étude ou de formation pouvant correspondre au profil cognitif observé.
+Résultats (pourcentages de réussite) :
+Mémoire : {resultatCategorie.GetValueOrDefault("m")} %
+Calcul mental : {resultatCategorie.GetValueOrDefault("c")} %
+Logique : {resultatCategorie.GetValueOrDefault("p")} %
+Jeux de lettres et vocabulaire : {resultatCategorie.GetValueOrDefault("l")} %
+Concentration : {resultatCategorie.GetValueOrDefault("r")} %
+Culture et connaissances générales : {resultatCategorie.GetValueOrDefault("d")} %
 
-Ton :
-- Dynamique, accessible et stimulant.
-- Bienveillant sans flatterie excessive.
-- Direct, naturel et personnalisé.
-- Éviter les formulations scolaires, les généralités et les compliments artificiels.
-- Dresser un portrait intéressant et personnalisé du joueur
-- Analyse directe des forces et faiblesses
+MISSION :
+Rédige un portrait cognitif court, original et personnalisé, sous la forme d'un bilan de début d'année.
 
-Contraintes importantes :
-- Utilise le tutoiement et le prénom {prenom} dans tes réponses
-- Réponds uniquement en HTML (sans <html>, <body> ni CSS)
-- Réponse STRICTEMENT limitée à 500 caractères maximum
-- Sois extrêmement concis
+Tu dois :
+1. Identifier les deux points forts et les éventuels domaines à améliorer.
+2. Décrire les types de situations professionnelles dans lesquels ce profil pourrait être à l'aise.
+3. Suggérer une ou deux pistes de métiers, d'activités ou de formations à explorer.
+4. Proposer un défi intellectuel ou culturel intéressant à relever cette année.
+5. Ajouter une petite touche d'humour ou une référence culturelle pertinente lorsque cela s'y prête.
+
+INTERPRÉTATION DES SCORES :
+- Chaque score est un pourcentage de réussite aux jeux correspondants.
+- Un score élevé indique une bonne réussite dans cette catégorie.
+- Compare les résultats entre eux pour faire ressortir les points forts et les domaines à travailler.
+- Ne considère pas 50 % comme une moyenne ou un résultat satisfaisant par défaut.
+- Ne présente pas ces résultats comme une mesure scientifique de l'intelligence.
+
+STYLE :
+- Tutoiement obligatoire.
+- Utilise le prénom {prenom} naturellement.
+- Ton dynamique, professionnel, cultivé et légèrement décalé.
+- Écriture vivante, comme un chroniqueur qui dresse un portrait intéressant.
+- Fais des liens pertinents avec le monde du travail, la culture, les sciences, les arts ou les connaissances générales.
+- Évite le jargon psychologique, les généralités et les compliments artificiels.
+- Ne déduis pas la personnalité, le niveau d'études ou les compétences professionnelles réelles du joueur à partir de ces seuls résultats.
+- Présente les pistes professionnelles comme des idées à explorer, jamais comme des orientations certaines.
+
+CONTRAINTES :
+- Réponse uniquement en HTML, sans balises <html>, <body> ni CSS.
+- Maximum 500 caractères, espaces compris.
+- Sois extrêmement concis.
+- Varie les formulations et évite les réponses stéréotypées.
+- Ne répète pas simplement les scores.
 ";
         }
         public async Task<string> EnvoyerMessage(string requete, string prenom, int scoreTotal)

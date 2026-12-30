@@ -70,7 +70,7 @@ export default class PresentationTemps extends Component {
 
                 <div className="hero-content">
                     <h1>Cultivez votre potentiel cognitif</h1>
-                    <p>Gardez votre esprit actif avec des jeux de réflexion accessibles à tous.</p>
+                    <p>Faites travailler vos neurones plutôt que de laisser l'IA <br/>le faire à votre place.</p>
                 </div>
             </div>
             <div class="hero-message">

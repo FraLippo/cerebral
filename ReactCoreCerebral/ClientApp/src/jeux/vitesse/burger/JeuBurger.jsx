@@ -120,10 +120,7 @@ export default function JeuBurger() {
             </div>
 
           <div className="msgBurger">
-            <p className="consigneBurger">Glisse les ingrédients dans la colonne centrale, du pain bas vers le pain haut, puis termine la commande.</p>
-            <p className="compteurCommandes" aria-live="polite">
-                Commandes terminées : {commandesTerminees} / {NOMBRE_COMMANDES}
-            </p>
+           
             <Ingredients commande={commande} />
             <button
                 type="button"
@@ -133,6 +130,10 @@ export default function JeuBurger() {
             >
                 Commande terminée
             </button>
+             <p className="consigneBurger">Glisse les ingrédients dans la colonne centrale, du pain bas vers le pain haut, puis termine la commande.</p>
+            <p className="compteurCommandes" aria-live="polite">
+                Commandes terminées : {commandesTerminees} / {NOMBRE_COMMANDES}
+            </p>
             <div className="centre marge10"><CompteRebours temps={60} finTimer={finTimer}></CompteRebours></div>
             </div>
         </div> </React.Fragment>}</React.Fragment>

@@ -1358,7 +1358,7 @@ a:has(.jeu-emoji) {
 .ticketCommande {
     max-width: 340px;
     margin: 0 auto 14px;
-    padding: 18px 22px;
+    padding: 8px 22px;
     color: #38291f;
     background: #fffaf0;
     border: 1px solid #e8d8ba;
@@ -1368,7 +1368,7 @@ a:has(.jeu-emoji) {
 }
 
 .ticketEntete {
-    padding-bottom: 12px;
+    padding-bottom: 6px;
     text-align: center;
     border-bottom: 1px dashed #cbb99c;
 }
@@ -1445,7 +1445,7 @@ a:has(.jeu-emoji) {
 .jeuBurger {
     display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
 }
 

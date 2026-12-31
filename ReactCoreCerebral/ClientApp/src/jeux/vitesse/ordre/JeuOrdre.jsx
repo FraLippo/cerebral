@@ -11,7 +11,7 @@ import CompteRebours from '../commun/CompteRebours';
 import { Helmet } from 'react-helmet';
 
 const NOMBRE_NIVEAUX = 5;
-const BONUS_NIVEAU_CINQ = 30;
+const BONUS_NIVEAU_CINQ = 50;
 
 
 
@@ -319,7 +319,7 @@ class JeuOrdre extends Component {
                     <div className={`containerOr${this.nombrePion >= 7 ? ' pionsEnMouvement' : ''}`} ref={this.containerRef}>{this.state.donnees.map((el) => <Pion key={el.ordre} donnee={el} click={this.clickPion} test={this.state.test} mouvement={this.nombrePion >= 7} elementRef={this.obtenirRefPion(el.ordre)}></Pion>)}
                     <div className="ligneGriseOr" ref={this.ligneRef}></div>  </div>  {this.state.boutonSupprimer && <div className='centre'><Bouton click={this.clickBouton}></Bouton></div>}</div>
           <div className="centre marge20">
-                {this.state.afficheRebours && <CompteRebours temps={55} finTimer={this.finTimer}></CompteRebours>}</div>
+                {this.state.afficheRebours && <CompteRebours temps={50} finTimer={this.finTimer}></CompteRebours>}</div>
            <div className="centre titreJeu">Remettre les nombres dans l'ordre</div>
             </React.Fragment> : <Resultat score={this.state.score} typeExo='vitesseordre'></Resultat>}
         </div>)

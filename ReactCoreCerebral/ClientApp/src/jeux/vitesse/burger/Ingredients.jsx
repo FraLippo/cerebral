@@ -1,7 +1,7 @@
 export const Ingredients = ({ commande }) => (
     <section className="ticketCommande" aria-label="Ticket de commande">
         <div className="ticketEntete">
-            <h2>1 × {commande.nom}</h2>
+            <div><strong>{commande.nom}</strong></div>
         </div>
         {commande.messageSpecial && (
             <p className="ticketMessageSpecial" role="note">{commande.messageSpecial}</p>

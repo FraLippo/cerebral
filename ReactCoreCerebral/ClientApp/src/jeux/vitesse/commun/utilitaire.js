@@ -196,7 +196,7 @@ function obtenirInfoCategorie(categorie) {
     if (categorie === 'm') {
 
         return {
-            max: 800,
+            max: 900,
             message: 'Votre capacité de mémorisation est '
         }
     } else if (categorie === 'l') {
@@ -207,7 +207,7 @@ function obtenirInfoCategorie(categorie) {
     }
     else if (categorie === 'p') {
         return {
-            max: 900,
+            max: 1000,
             message: 'Votre aptitude en logique est '
         }
 
